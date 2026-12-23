@@ -1,5 +1,19 @@
 # Manual do app
 
+## Build nº 3 — 23/12/2026
+
+A interface deixa de ser só estática. A landing e as páginas públicas passam a responder ao clique e à rolagem.
+
+### O que mudou
+
+- Hero da landing troca foto e texto quando a pessoa escolhe o esporte
+- Cabeçalho da plataforma gruda no topo ao rolar
+- Faixa com as turmas da semana em movimento
+- Módulos da operação abrem um de cada vez, com foto
+- Prévia ao vivo das empresas de demonstração, com a cor de cada marca
+- Página pública com filtro de horários, escolha de plano, galeria ampliada e botão de matrícula fixo
+- Matrícula com barra de progresso e plano já escolhido na página da empresa
+
 ## Build nº 2 — 23/12/2026
 
 Redesign visual do VOLT. A operação continua a mesma da build nº 1, com cara de esporte e mais conteúdo nas páginas públicas.
