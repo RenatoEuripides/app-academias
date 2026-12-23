@@ -1,6 +1,6 @@
 # VOLT
 
-Protótipo web white-label para gestão de academias, estúdios, boxes, escolas de natação, dojos e arenas.
+Protótipo web white-label para gestão de academias, estúdios, boxes, escolas de natação, dojos e arenas. A interface usa tipografia esportiva e fotos de treino, e cada empresa aplica a própria marca nas páginas públicas e no checkout.
 
 Esta versão é somente frontend. Login, matrícula, pagamentos, disparos e mensagens usam dados de demonstração salvos no navegador.
 
