@@ -1,5 +1,13 @@
 # Manual do app
 
+## Build nº 5 — 23/12/2026
+
+A foto de Natação da página inicial e da Maré Azul foi trocada por uma imagem em que o nadador aparece inteiro na piscina.
+
+### O que mudou
+
+- A foto usada no esporte Natação, na empresa Maré Azul e na biblioteca de fotos da página pública passa a mostrar o nado, a raia e a piscina
+
 ## Build nº 4 — 23/12/2026
 
 A página inicial muda de estado ao passar o mouse ou o dedo. O editor da página pública arrasta no computador e no celular, troca fotos e aceita uma seção montada do zero.
