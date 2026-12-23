@@ -1,5 +1,20 @@
 # Manual do app
 
+## Build nº 6 — 23/12/2026
+
+O painel da empresa passa a operar o dia a dia: indicadores, CRM editável, clientes, financeiro, suporte, professores, turmas e as áreas de professor e aluno.
+
+### O que mudou
+
+- O início mostra indicadores de alunos, receita, atraso, despesas, saldo, ocupação, leads, professores e suporte, com gráficos de barras
+- O CRM cadastra lead, edita contato, status, responsável, próximo passo e anotação, e matricula o lead como aluno
+- Clientes cadastra e edita aluno, plano, turma, professor, contrato e situação
+- O financeiro lança receita e despesa, filtra, marca como pago e mostra saldo
+- O suporte recebe chamados abertos pelo aluno e a empresa responde
+- A empresa cadastra professor, vincula planos e turmas, e o professor entra na própria área
+- O aluno vê plano, turma, professor, treino, cobranças e abre chamado de suporte
+- Treinos, eventos, mensageria e disparos passam a criar e editar os registros da unidade
+
 ## Build nº 5 — 23/12/2026
 
 A foto de Natação da página inicial e da Maré Azul foi trocada por uma imagem em que o nadador aparece inteiro na piscina.

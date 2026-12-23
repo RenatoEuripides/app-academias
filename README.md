@@ -10,7 +10,9 @@ Esta versão é somente frontend. Login, matrícula, pagamentos, disparos e mens
 - Entrar com contas de demonstração de dono, gestor, recepção, financeiro, professor, marketing e aluno
 - Abrir a página pública de cada empresa e fazer matrícula
 - Comprar ingresso de evento com lote, cupom e checkout na identidade visual da empresa
-- Operar CRM, clientes, financeiro, mensageria, disparos, colaboradores, página pública e treinos
+- Operar o painel da empresa com indicadores, CRM, clientes, financeiro, suporte, professores e treinos
+- Entrar como professor para montar aulas das turmas vinculadas
+- Entrar como aluno para ver plano, treino, cobranças e abrir chamado de suporte
 - Montar a página pública arrastando blocos, trocando fotos e criando seções livres com linhas e colunas
 
 ## Como rodar
