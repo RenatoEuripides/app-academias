@@ -585,7 +585,7 @@ export const useAppStore = create<Store>()(
         })),
     }),
     {
-      name: "volt-arena-demo-v8",
+      name: "volt-arena-demo-v10",
       partialize: (state) => {
         const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, updateEvent, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, updateWorkout, replyThread, createThread, createLead, updateLead, convertLead, createStudent, updateStudent, createCharge, updateCharge, createTicket, replyTicket, updateTicket, updateCollaborator, createPlan, updatePlan, createClass, updateClass, createWorkoutPlan, updateWorkoutPlan, updateCampaign, ...data } = state;
         void hydrated;

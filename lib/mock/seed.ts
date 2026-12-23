@@ -241,6 +241,10 @@ export const seedState: AppState = {
   students: [
     { id: "al-marina", companyId: "emp-forja", name: "Marina Souza", email: "hannah.h@example.com", phone: "11988880001", document: "123.456.789-00", birthDate: "1996-04-12", modality: "Crossfit", classId: "cl-forja-1", planId: "pl-forja-tri", contractSigned: true, status: "ativo", coachId: "u-forja-prof", notes: "Prefere o WOD das 6h. Sem restrição de ombro." },
     { id: "al-pedro", companyId: "emp-forja", name: "Pedro Lima", email: "iris.p@example.org", phone: "11988880002", document: "987.654.321-00", birthDate: "1991-09-02", modality: "LPO", classId: "cl-forja-2", planId: "pl-forja-mensal", contractSigned: true, status: "inadimplente", coachId: "u-forja-prof", notes: "Mensalidade de dezembro em atraso. Cobrar antes da próxima aula." },
+    { id: "al-lia", companyId: "emp-forja", name: "Lia Prado", email: "lia.forja@example.com", phone: "11988880008", document: "222.333.444-55", birthDate: "1994-02-18", modality: "Crossfit", classId: "cl-forja-3", planId: "pl-forja-mensal", contractSigned: true, status: "ativo", coachId: "u-forja-prof", notes: "Treina no WOD das 19h." },
+    { id: "al-caio", companyId: "emp-forja", name: "Caio Mendes", email: "caio.forja@example.com", phone: "11988880009", document: "333.444.555-66", birthDate: "1989-07-03", modality: "LPO", classId: "cl-forja-2", planId: "pl-forja-tri", contractSigned: true, status: "ativo", coachId: "u-forja-prof", notes: "Foco em snatch." },
+    { id: "al-nina", companyId: "emp-forja", name: "Nina Alves", email: "nina.aluna@example.com", phone: "11988880010", document: "444.555.666-77", birthDate: "1998-11-21", modality: "Crossfit", classId: "cl-forja-1", planId: "pl-forja-tri", contractSigned: false, status: "ativo", coachId: "u-forja-prof", notes: "Contrato ainda não voltou assinado." },
+    { id: "al-hugo", companyId: "emp-forja", name: "Hugo Martins", email: "hugo.forja@example.com", phone: "11988880011", document: "555.666.777-00", birthDate: "1992-05-09", modality: "Crossfit", classId: "cl-forja-3", planId: "pl-forja-mensal", contractSigned: true, status: "trancado", coachId: "u-forja-prof", notes: "Trancou por viagem até janeiro." },
     { id: "al-theo", companyId: "emp-mare", name: "Theo Lima", email: "theo.mare@example.com", phone: "13988880003", document: "111.222.333-44", birthDate: "2016-01-20", modality: "Natação infantil", classId: "cl-mare-1", planId: "pl-mare-mensal", contractSigned: true, status: "ativo", coachId: "u-mare-prof", notes: "Responsável acompanha a entrada na piscina." },
     { id: "al-diego", companyId: "emp-dojo", name: "Diego Farias", email: "diego.dojo@example.com", phone: "41988880004", document: "555.666.777-88", birthDate: "1998-11-08", modality: "Jiu-jitsu", classId: "cl-dojo-1", planId: "pl-dojo-mensal", contractSigned: true, status: "ativo", coachId: "u-dojo-prof", notes: "Faixa branca, duas aulas por semana." },
   ],
@@ -254,7 +258,15 @@ export const seedState: AppState = {
     { id: "ld-4", companyId: "emp-dojo", name: "Lucas Melo", email: "iris.p@example.org", phone: "41977770004", origin: "evento", status: "assinatura", interest: "Copa Kurogane", createdAt: "19/12/2026", owner: "Kenji Sato", nextStep: "Fechar categoria e lote", notes: "Quer levar dois alunos da turma." },
   ],
   charges: [
+    { id: "cb-out-1", companyId: "emp-forja", studentId: "al-marina", description: "Mensalidade outubro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "05/10/2026", kind: "receita", category: "Mensalidade", dueDate: "05/10/2026", notes: "" },
+    { id: "cb-out-2", companyId: "emp-forja", studentId: "al-lia", description: "Mensalidade outubro", amount: 289, method: "cartao", gateway: "asaas", status: "pago", createdAt: "06/10/2026", kind: "receita", category: "Mensalidade", dueDate: "06/10/2026", notes: "" },
+    { id: "cb-nov-1", companyId: "emp-forja", studentId: "al-marina", description: "Mensalidade novembro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "05/11/2026", kind: "receita", category: "Mensalidade", dueDate: "05/11/2026", notes: "" },
+    { id: "cb-nov-2", companyId: "emp-forja", studentId: "al-caio", description: "Mensalidade novembro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "07/11/2026", kind: "receita", category: "Mensalidade", dueDate: "07/11/2026", notes: "" },
+    { id: "cb-nov-3", companyId: "emp-forja", description: "Manutenção novembro", amount: 860, method: "pix", gateway: "asaas", status: "pago", createdAt: "12/11/2026", kind: "despesa", category: "Manutenção", dueDate: "12/11/2026", notes: "" },
     { id: "cb-1", companyId: "emp-forja", studentId: "al-marina", description: "Mensalidade dezembro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "05/12/2026", kind: "receita", category: "Mensalidade", dueDate: "05/12/2026", notes: "" },
+    { id: "cb-dez-2", companyId: "emp-forja", studentId: "al-lia", description: "Mensalidade dezembro", amount: 289, method: "cartao", gateway: "asaas", status: "pago", createdAt: "05/12/2026", kind: "receita", category: "Mensalidade", dueDate: "05/12/2026", notes: "" },
+    { id: "cb-dez-3", companyId: "emp-forja", studentId: "al-caio", description: "Mensalidade dezembro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "06/12/2026", kind: "receita", category: "Mensalidade", dueDate: "06/12/2026", notes: "" },
+    { id: "cb-dez-4", companyId: "emp-forja", studentId: "al-nina", description: "Mensalidade dezembro", amount: 249, method: "pix", gateway: "asaas", status: "pendente", createdAt: "06/12/2026", kind: "receita", category: "Mensalidade", dueDate: "10/12/2026", notes: "" },
     { id: "cb-2", companyId: "emp-forja", studentId: "al-pedro", description: "Mensalidade dezembro", amount: 289, method: "cartao", gateway: "asaas", status: "atrasado", createdAt: "05/12/2026", kind: "receita", category: "Mensalidade", dueDate: "05/12/2026", notes: "Cartão recusado." },
     { id: "cb-3", companyId: "emp-forja", leadId: "ld-2", description: "Ingresso Open Forja", amount: 90, method: "pix", gateway: "asaas", status: "pago", createdAt: "21/12/2026", kind: "receita", category: "Evento", dueDate: "21/12/2026", notes: "" },
     { id: "cb-6", companyId: "emp-forja", description: "Aluguel do box", amount: 4200, method: "pix", gateway: "asaas", status: "pago", createdAt: "02/12/2026", kind: "despesa", category: "Estrutura", dueDate: "02/12/2026", notes: "Dezembro" },
@@ -370,9 +382,14 @@ export const seedState: AppState = {
   ],
   workouts: [
     { id: "wk-1", companyId: "emp-forja", coachId: "u-forja-prof", classId: "cl-forja-1", title: "Força + engine", day: "Segunda", blocks: ["Aquecimento 8 min", "Back squat 5x5", "AMRAP 12 min"] },
+    { id: "wk-5", companyId: "emp-forja", coachId: "u-forja-prof", classId: "cl-forja-1", title: "Engine curto", day: "Quarta", blocks: ["Remo 500 m", "Burpee e salto", "Alongamento"] },
+    { id: "wk-6", companyId: "emp-forja", coachId: "u-forja-prof", classId: "cl-forja-1", title: "Ginástico", day: "Sexta", blocks: ["Pull-up técnico", "Handstand hold", "Core"] },
     { id: "wk-2", companyId: "emp-forja", coachId: "u-forja-prof", classId: "cl-forja-2", title: "LPO técnico", day: "Terça", blocks: ["Snatch drill", "Clean and jerk 6x2", "Core"] },
+    { id: "wk-7", companyId: "emp-forja", coachId: "u-forja-prof", classId: "cl-forja-3", title: "WOD da noite", day: "Quinta", blocks: ["Aquecimento", "Thruster e barra", "Bike 8 min"] },
     { id: "wk-3", companyId: "emp-mare", coachId: "u-mare-prof", classId: "cl-mare-1", title: "Pernada e respiração", day: "Segunda", blocks: ["Educativo de perna", "4x25 crawl", "Brincadeira final"] },
+    { id: "wk-8", companyId: "emp-mare", coachId: "u-mare-prof", classId: "cl-mare-1", title: "Braçada", day: "Quarta", blocks: ["Educativo de braço", "6x25 crawl", "Flutuação"] },
     { id: "wk-4", companyId: "emp-dojo", coachId: "u-dojo-prof", classId: "cl-dojo-1", title: "Guarda e passagem", day: "Quarta", blocks: ["Queda técnica", "Drills de passagem", "Rola leve"] },
+    { id: "wk-9", companyId: "emp-dojo", coachId: "u-dojo-prof", classId: "cl-dojo-1", title: "Queda e defesa", day: "Sexta", blocks: ["Queda de single", "Defesa de guarda", "Rola leve"] },
   ],
   tickets: [
     {

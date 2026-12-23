@@ -7,11 +7,11 @@ Esta versão é somente frontend. Login, matrícula, pagamentos, disparos e mens
 ## O que dá para fazer
 
 - Criar uma empresa com logo, cores, banner e gateway Asaas ou Stripe
-- Entrar com contas de demonstração de dono, gestor, recepção, financeiro, professor, marketing e aluno
+- Entrar pela landing como empresa, professor ou aluno, cada um no próprio ambiente
 - Abrir a página pública de cada empresa e fazer matrícula
 - Comprar ingresso de evento com lote, cupom e checkout na identidade visual da empresa
 - Operar o painel da empresa com funil de CRM, cadastro de clientes, planos, lotes de evento, banco Asaas ou Stripe e disparos por WhatsApp, e-mail e SMS
-- Entrar como professor para montar aulas das turmas vinculadas
+- Entrar como professor para ver turmas, alunos e montar aulas
 - Entrar como aluno para ver plano, treino, cobranças e abrir chamado de suporte
 - Montar a página pública arrastando blocos, trocando fotos e criando seções livres com linhas e colunas
 

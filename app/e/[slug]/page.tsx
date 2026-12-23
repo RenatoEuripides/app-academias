@@ -21,7 +21,7 @@ export default function PublicCompanyPage() {
     <CompanyTheme company={company}>
       <div className="min-h-screen">
         <header className="sticky top-0 z-30 border-b border-border bg-black/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center font-display text-2xl text-black" style={{ background: company.primary }}>
               {company.logoText}
@@ -31,13 +31,21 @@ export default function PublicCompanyPage() {
               <p className="text-sm text-muted-foreground">{company.tagline}</p>
             </div>
           </div>
-          <Link
-            href={`/e/${company.slug}/matricula`}
-            className="inline-flex h-10 items-center px-4 text-sm font-semibold text-black"
-            style={{ background: company.primary }}
-          >
-            Matricular
-          </Link>
+          <div className="flex flex-wrap gap-2 sm:justify-end">
+            <Link href={`/login?perfil=aluno`} className="inline-flex h-10 items-center border border-border px-3 text-sm">
+              Área do aluno
+            </Link>
+            <Link href={`/login?perfil=professor`} className="inline-flex h-10 items-center border border-border px-3 text-sm">
+              Área do professor
+            </Link>
+            <Link
+              href={`/e/${company.slug}/matricula`}
+              className="inline-flex h-10 items-center px-4 text-sm font-semibold text-black"
+              style={{ background: company.primary }}
+            >
+              Matricular
+            </Link>
+          </div>
           </div>
         </header>
         <div className="mx-auto max-w-6xl px-4 pb-16">

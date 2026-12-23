@@ -26,7 +26,8 @@ export function CompanyGuard({
     if (!hydrated) return;
     if (!company) return;
     if (!session || !user) {
-      router.replace("/login");
+      const perfil = allow.includes("aluno") ? "aluno" : allow.includes("professor") ? "professor" : "empresa";
+      router.replace(`/login?perfil=${perfil}`);
       return;
     }
     if (user.companyId !== company.id || !allow.includes(user.role)) {

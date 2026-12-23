@@ -11,7 +11,7 @@ export default function CompanyLayout({ children }: { children: React.ReactNode 
   const company = useCompany(params.slug);
 
   return (
-    <CompanyGuard slug={params.slug} allow={["dono", "gestor", "recepcao", "financeiro", "professor", "marketing"]}>
+    <CompanyGuard slug={params.slug} allow={["dono", "gestor", "recepcao", "financeiro", "marketing"]}>
       {company ? (
         <CompanyTheme company={company}>
           <AppShell company={company}>{children}</AppShell>

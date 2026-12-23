@@ -17,7 +17,6 @@ const links: { key: CompanyNavKey; href: string; label: string }[] = [
   { key: "clientes", href: "/clientes", label: "Clientes" },
   { key: "planos", href: "/planos", label: "Planos" },
   { key: "financeiro", href: "/financeiro", label: "Financeiro" },
-  { key: "mensageria", href: "/mensageria", label: "Mensageria" },
   { key: "disparos", href: "/disparos", label: "Disparos" },
   { key: "colaboradores", href: "/colaboradores", label: "Colaboradores" },
   { key: "pagina", href: "/pagina", label: "Página pública" },
@@ -97,11 +96,6 @@ export function AppShell({ company, children }: { company: Company; children: Re
             Dados de demonstração. Pagamentos e disparos são simulados.
           </p>
           <div className="flex gap-2">
-            {user?.role === "professor" ? (
-              <Button variant="outline" size="sm" onClick={() => router.push(`/professor/${company.slug}`)}>
-                Área do professor
-              </Button>
-            ) : null}
             <Button variant="outline" size="sm" onClick={() => router.push(`/e/${company.slug}`)}>
               Página pública
             </Button>

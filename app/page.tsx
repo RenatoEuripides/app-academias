@@ -172,12 +172,56 @@ export default function HomePage() {
             <Link href="/cadastro" className={`${buttonClass} bg-primary text-primary-foreground`}>
               Criar empresa
             </Link>
-            <Link href="/login" className={`${buttonClass} border border-white/40 bg-black/40`}>
-              Entrar com conta demo
+            <Link href="/login?perfil=empresa" className={`${buttonClass} border border-white/40 bg-black/40`}>
+              Entrar como empresa
+            </Link>
+            <Link href="/login?perfil=professor" className={`${buttonClass} border border-white/40 bg-black/40`}>
+              Entrar como professor
+            </Link>
+            <Link href="/login?perfil=aluno" className={`${buttonClass} border border-white/40 bg-black/40`}>
+              Entrar como aluno
             </Link>
           </div>
         </div>
         <div className="lane-rule relative" />
+      </section>
+
+      <section className="scroll-mt-20 border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-12">
+          <h2 className="font-display text-5xl">Três ambientes, a mesma unidade</h2>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            A empresa opera o painel. O professor monta a aula. O aluno vê o treino, a cobrança e o suporte.
+          </p>
+          <div className="mt-8 grid gap-3 md:grid-cols-3">
+            <Link href="/login?perfil=empresa" className="photo-zoom relative min-h-72 overflow-hidden">
+              <SportPhoto src={photos.treino} alt="Equipe da academia no painel" className="absolute inset-0" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+              <div className="relative flex min-h-72 flex-col justify-end p-5">
+                <h3 className="font-display text-4xl">Empresa</h3>
+                <p className="mt-1 text-sm text-white/80">CRM, clientes, financeiro, eventos e disparos.</p>
+                <span className="mt-4 text-sm text-primary">Entrar no painel</span>
+              </div>
+            </Link>
+            <Link href="/login?perfil=professor" className="photo-zoom relative min-h-72 overflow-hidden">
+              <SportPhoto src={photos.personal} alt="Professor acompanhando a turma" className="absolute inset-0" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+              <div className="relative flex min-h-72 flex-col justify-end p-5">
+                <h3 className="font-display text-4xl">Professor</h3>
+                <p className="mt-1 text-sm text-white/80">Turmas, alunos e aulas publicadas para a turma.</p>
+                <span className="mt-4 text-sm text-primary">Entrar como professor</span>
+              </div>
+            </Link>
+            <Link href="/login?perfil=aluno" className="photo-zoom relative min-h-72 overflow-hidden">
+              <SportPhoto src={photos.crossfit} alt="Aluno no treino" className="absolute inset-0" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+              <div className="relative flex min-h-72 flex-col justify-end p-5">
+                <h3 className="font-display text-4xl">Aluno</h3>
+                <p className="mt-1 text-sm text-white/80">Plano, treino da semana, cobranças e suporte.</p>
+                <span className="mt-4 text-sm text-primary">Entrar como aluno</span>
+              </div>
+            </Link>
+          </div>
+        </div>
       </section>
 
       <div className="ticker" aria-hidden="true">

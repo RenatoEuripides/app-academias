@@ -1,5 +1,34 @@
 # Manual do app
 
+## Build nº 10 — 23/12/2026
+
+A landing passa a abrir três ambientes separados: empresa, professor e aluno.
+
+### O que mudou
+
+- A página principal e o topo têm entrada para empresa, professor e aluno
+- O login separa as contas de cada porta e leva ao ambiente certo
+- A área do professor tem início, turmas, alunos e aulas
+- A área do aluno tem início, treino, cobranças e suporte
+- A página pública da empresa também abre a área do aluno e a do professor
+
+## Build nº 9 — 23/12/2026
+
+O início do painel da empresa passa a mostrar gráficos de receita, funil, alunos e ocupação.
+
+### O que mudou
+
+- A página inicial desenha a receita mês a mês, colunas de pago, pendente, atraso e despesa, o funil do CRM, a rosca de situação dos alunos, os alunos por plano e a ocupação de cada turma
+
+## Build nº 8 — 23/12/2026
+
+Conversas e campanhas passam a ficar só em Disparos. O menu não tem mais a página Mensageria.
+
+### O que mudou
+
+- Disparos reúne o vínculo de WhatsApp oficial, e-mail e SMS, as conversas e as campanhas
+- O endereço antigo de mensageria abre Disparos
+
 ## Build nº 7 — 23/12/2026
 
 O painel separa o funil de venda do cadastro, ganha a gestão de planos e passa a definir valor e quantidade de cada lote do evento.
@@ -11,7 +40,7 @@ O painel separa o funil de venda do cadastro, ganha a gestão de planos e passa 
 - A página Planos cria, edita, desativa e mostra indicadores de cada plano
 - O evento permite definir nome, valor e quantidade de cada lote, além de cupom
 - O financeiro configura o banco Asaas ou Stripe sem mudar a marca do checkout
-- Mensageria e disparos compartilham o vínculo de WhatsApp oficial, e-mail e SMS
+- Disparos concentra o vínculo de WhatsApp oficial, e-mail e SMS
 - Cada página administrativa mostra indicadores dos próprios dados
 
 ## Build nº 6 — 23/12/2026
