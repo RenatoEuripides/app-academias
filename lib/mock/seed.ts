@@ -31,9 +31,9 @@ function eventBlocks(prefix: string, hero: string, body: string): PageBlock[] {
   ];
 }
 
-function blocks(prefix: string, hero: string, body: string): PageBlock[] {
+function blocks(prefix: string, hero: string, body: string, gallery: string[]): PageBlock[] {
   return [
-    { id: `${prefix}-hero`, type: "hero", title: hero, body },
+    { id: `${prefix}-hero`, type: "hero", title: hero, body, photo: gallery[0] },
     {
       id: `${prefix}-banner`,
       type: "banner",
@@ -69,6 +69,7 @@ function blocks(prefix: string, hero: string, body: string): PageBlock[] {
       type: "galeria",
       title: "O espaço",
       body: "Fotos da unidade.",
+      photos: gallery,
     },
     {
       id: `${prefix}-faq`,
@@ -121,6 +122,7 @@ export const seedState: AppState = {
         "forja",
         "O box que segura o seu ritmo",
         "Aulas em grupo, coaches no chão e uma grade feita para quem treina de verdade.",
+        [photos.crossfit, photos.hero, photos.treino, photos.academia],
       ),
     },
     {
@@ -156,6 +158,7 @@ export const seedState: AppState = {
         "mare",
         "A água como método",
         "Piscina coberta, turmas por nível e acompanhamento próximo dos professores.",
+        [photos.natacao, photos.natacaoPool, photos.natacaoLanes, photos.treino],
       ),
     },
     {
@@ -191,6 +194,7 @@ export const seedState: AppState = {
         "dojo",
         "O tatame começa na postura",
         "Turmas kids, adulto iniciante e avançado, com graduação acompanhada.",
+        [photos.dojo, photos.dojoKick, photos.dojoJudo, photos.treino],
       ),
     },
   ],

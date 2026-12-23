@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Menu } from "lucide-react";
 import { SportPhoto } from "@/components/sport-photo";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export function AppShell({ company, children }: { company: Company; children: Re
   const user = useSessionUser();
   const logout = useAppStore((state) => state.logout);
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
@@ -78,12 +80,12 @@ export function AppShell({ company, children }: { company: Company; children: Re
       <div>
         <header className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2 md:hidden">
-            <Sheet>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger render={<Button variant="outline" size="icon" />}>
                 <Menu className="size-4" />
               </SheetTrigger>
               <SheetContent side="left" className="bg-black p-4">
-                <Nav company={company} />
+                <Nav company={company} onNavigate={() => setMenuOpen(false)} />
               </SheetContent>
             </Sheet>
             <span className="font-display text-2xl">{company.name}</span>

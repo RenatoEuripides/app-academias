@@ -23,6 +23,21 @@ export function photoForSegment(segment: string) {
   return photos.academia;
 }
 
+export const photoLibrary = [
+  photos.hero,
+  photos.crossfit,
+  photos.academia,
+  photos.personal,
+  photos.treino,
+  photos.natacao,
+  photos.natacaoPool,
+  photos.natacaoLanes,
+  photos.dojo,
+  photos.dojoKick,
+  photos.dojoJudo,
+  photos.evento,
+];
+
 export const segmentGallery = [
   { name: "Academia", photo: photos.academia, line: "Musculação, funcional e turmas o dia inteiro." },
   { name: "Estúdio", photo: photos.personal, line: "Aulas menores, professor perto e grade fechada." },

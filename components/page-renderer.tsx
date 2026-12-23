@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { CanvasView } from "@/components/canvas-view";
 import { SportPhoto } from "@/components/sport-photo";
+import { videoEmbed } from "@/lib/canvas";
 import { money } from "@/lib/format";
 import { photos } from "@/lib/photos";
 import type { ClassGroup, Company, PageBlock, Plan, SportEvent } from "@/lib/types";
@@ -20,7 +22,7 @@ export function PageRenderer({
   classes: ClassGroup[];
   event?: SportEvent;
 }) {
-  const heroPhoto = event?.photo ?? company.photo ?? photos.hero;
+  const fallbackPhoto = event?.photo ?? company.photo ?? photos.hero;
   const [modality, setModality] = useState("Todas");
   const [planId, setPlanId] = useState(plans[0]?.id ?? "");
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -46,7 +48,21 @@ export function PageRenderer({
         <section key={block.id}>
           {block.type === "hero" ? (
             <div className="relative min-h-[420px] overflow-hidden">
-              <SportPhoto src={heroPhoto} alt={block.title} className="hero-drift absolute inset-0" />
+              {block.video ? (
+                videoEmbed(block.video) ? (
+                  <iframe
+                    src={videoEmbed(block.video)}
+                    title={block.title}
+                    className="absolute inset-0 h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video src={block.video} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline />
+                )
+              ) : (
+                <SportPhoto src={block.photo || fallbackPhoto} alt={block.title} className="hero-drift absolute inset-0" />
+              )}
               <div className="hero-scrim absolute inset-0 opacity-90" />
               <div className="relative flex min-h-[420px] flex-col justify-end p-6 md:p-10">
                 <p className="text-sm" style={{ color: company.primary }}>
@@ -60,9 +76,15 @@ export function PageRenderer({
           ) : null}
 
           {block.type === "banner" ? (
-            <div className="flex flex-col gap-2 border-y border-border py-5 md:flex-row md:items-center md:justify-between">
-              <h2 className="font-display text-3xl">{block.title}</h2>
-              <p className="max-w-xl text-muted-foreground">{block.body}</p>
+            <div className="relative overflow-hidden border-y border-border">
+              {block.photo ? <SportPhoto src={block.photo} alt="" className="absolute inset-0 opacity-35" /> : null}
+              {block.video && !block.photo ? (
+                <video src={block.video} className="absolute inset-0 h-full w-full object-cover opacity-35" autoPlay muted loop playsInline />
+              ) : null}
+              <div className="relative flex flex-col gap-2 py-5 md:flex-row md:items-center md:justify-between">
+                <h2 className="font-display text-3xl">{block.title}</h2>
+                <p className="max-w-xl text-muted-foreground">{block.body}</p>
+              </div>
             </div>
           ) : null}
 
@@ -182,7 +204,7 @@ export function PageRenderer({
               <h2 className="font-display text-4xl">{block.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
-                {(company.gallery ?? [company.photo]).slice(0, 4).map((src, index, list) => (
+                {(block.photos?.filter(Boolean).length ? block.photos.filter(Boolean) : company.gallery ?? [company.photo]).slice(0, 4).map((src, index, list) => (
                   <button
                     key={`${src}-${index}`}
                     type="button"
@@ -211,15 +233,26 @@ export function PageRenderer({
             </div>
           ) : null}
 
+          {block.type === "livre" ? (
+            <div>
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              {block.body ? <p className="mt-2 text-sm text-muted-foreground">{block.body}</p> : null}
+              <div className="mt-4">
+                <CanvasView rows={block.rows ?? []} />
+              </div>
+            </div>
+          ) : null}
+
           {block.type === "cta" ? (
-            <div className="flex flex-col gap-4 border border-border bg-card p-6 md:flex-row md:items-center md:justify-between">
-              <div>
+            <div className="relative flex flex-col gap-4 overflow-hidden border border-border bg-card p-6 md:flex-row md:items-center md:justify-between">
+              {block.photo ? <SportPhoto src={block.photo} alt="" className="absolute inset-0 opacity-30" /> : null}
+              <div className="relative">
                 <h2 className="font-display text-4xl">{block.title}</h2>
                 <p className="mt-2 text-muted-foreground">{block.body}</p>
               </div>
               <Link
                 href={event ? `/e/${company.slug}/eventos/${event.slug}` : `/e/${company.slug}/matricula`}
-                className="inline-flex min-h-11 items-center px-5 font-semibold text-black"
+                className="relative inline-flex min-h-11 items-center px-5 font-semibold text-black"
                 style={{ background: company.primary }}
               >
                 {event ? "Garantir ingresso" : "Fazer matrícula"}

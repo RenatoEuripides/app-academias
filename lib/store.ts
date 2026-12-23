@@ -43,6 +43,7 @@ type Store = AppState & {
   updateCompany: (companyId: string, patch: Partial<Company>) => void;
   saveCompanyPage: (companyId: string, page: PageBlock[]) => void;
   saveEventPage: (eventId: string, page: PageBlock[]) => void;
+  updateEvent: (eventId: string, patch: Partial<SportEvent>) => void;
   enrollStudent: (input: {
     companyId: string;
     name: string;
@@ -157,6 +158,10 @@ export const useAppStore = create<Store>()(
       saveEventPage: (eventId, page) =>
         set((state) => ({
           events: state.events.map((event) => (event.id === eventId ? { ...event, page } : event)),
+        })),
+      updateEvent: (eventId, patch) =>
+        set((state) => ({
+          events: state.events.map((event) => (event.id === eventId ? { ...event, ...patch } : event)),
         })),
       enrollStudent: (input) => {
         const company = get().companies.find((item) => item.id === input.companyId)!;
@@ -336,9 +341,9 @@ export const useAppStore = create<Store>()(
         })),
     }),
     {
-      name: "volt-arena-demo-v5",
+      name: "volt-arena-demo-v6",
       partialize: (state) => {
-        const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, replyThread, ...data } = state;
+        const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, updateEvent, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, replyThread, ...data } = state;
         void hydrated;
         void setHydrated;
         void login;
@@ -348,6 +353,7 @@ export const useAppStore = create<Store>()(
         void updateCompany;
         void saveCompanyPage;
         void saveEventPage;
+        void updateEvent;
         void enrollStudent;
         void buyTicket;
         void updateLeadStatus;

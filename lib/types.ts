@@ -28,13 +28,49 @@ export type BlockType =
   | "depoimentos"
   | "galeria"
   | "faq"
-  | "cta";
+  | "cta"
+  | "livre";
+
+export type CanvasElementKind = "texto" | "foto" | "video" | "botao";
+
+export type CanvasElement = {
+  id: string;
+  kind: CanvasElementKind;
+  text: string;
+  src: string;
+  href: string;
+  fontSize: number;
+  color: string;
+  background: string;
+  borderColor: string;
+  borderWidth: number;
+  radius: number;
+  padding: number;
+  height: number;
+};
+
+export type CanvasColumn = {
+  id: string;
+  span: number;
+  elements: CanvasElement[];
+};
+
+export type CanvasRow = {
+  id: string;
+  background: string;
+  padding: number;
+  columns: CanvasColumn[];
+};
 
 export type PageBlock = {
   id: string;
   type: BlockType;
   title: string;
   body: string;
+  photo?: string;
+  photos?: string[];
+  video?: string;
+  rows?: CanvasRow[];
 };
 
 export type Testimonial = {

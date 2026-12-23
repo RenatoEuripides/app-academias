@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { PageBuilder } from "@/components/page-builder";
 import { PageRenderer } from "@/components/page-renderer";
+import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
@@ -16,17 +17,22 @@ export default function PaginaEditorPage() {
   const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
   const saveCompanyPage = useAppStore((state) => state.saveCompanyPage);
+  const updateCompany = useAppStore((state) => state.updateCompany);
   const [blocks, setBlocks] = useState<PageBlock[] | null>(null);
   const current = blocks ?? company?.page ?? [];
 
   if (!company) return null;
 
+  const gallery = company.gallery?.length ? company.gallery : [company.photo];
+
   return (
-    <div>
+    <div className="min-w-0 overflow-x-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Página pública</h1>
-          <p className="text-sm text-muted-foreground">Monte a divulgação arrastando e editando os blocos.</p>
+          <p className="text-sm text-muted-foreground">
+            Arraste os blocos, troque as fotos e, se quiser, monte uma seção livre com linhas e colunas.
+          </p>
         </div>
         <Button
           onClick={() => {
@@ -37,9 +43,44 @@ export default function PaginaEditorPage() {
           Publicar página
         </Button>
       </div>
-      <div className="mt-5 grid gap-6 xl:grid-cols-2">
+      <div className="mt-5 border border-border p-4">
+        <h2 className="font-display text-2xl">Fotos da unidade</h2>
+        <PhotoPicker
+          label="Foto principal da página"
+          value={company.photo}
+          onChange={(photo) => {
+            const previous = company.photo;
+            updateCompany(company.id, { photo });
+            setBlocks(
+              current.map((block) =>
+                block.type === "hero" && (!block.photo || block.photo === previous) ? { ...block, photo } : block,
+              ),
+            );
+          }}
+        />
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {[0, 1, 2, 3].map((index) => (
+            <PhotoPicker
+              key={index}
+              label={`Foto ${index + 1} da galeria da unidade`}
+              value={gallery[index] ?? ""}
+              onChange={(photo) => {
+                const next = [...gallery];
+                next[index] = photo;
+                const photos = next.filter(Boolean);
+                updateCompany(company.id, { gallery: photos });
+                setBlocks(current.map((block) => (block.type === "galeria" ? { ...block, photos } : block)));
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="mt-5 grid min-w-0 gap-6">
         <PageBuilder blocks={current} onChange={setBlocks} />
-        <PageRenderer company={company} blocks={current} plans={plans} classes={classes} />
+        <div className="min-w-0 border border-border p-3">
+          <p className="mb-3 text-sm text-muted-foreground">Prévia da página</p>
+          <PageRenderer company={company} blocks={current} plans={plans} classes={classes} />
+        </div>
       </div>
     </div>
   );
