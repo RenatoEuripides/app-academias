@@ -21,6 +21,8 @@ export type CompanyNavKey =
   | "pagina"
   | "eventos"
   | "treinos"
+  | "professores"
+  | "suporte"
   | "configuracoes";
 
 const access: Record<Role, CompanyNavKey[]> = {
@@ -35,6 +37,8 @@ const access: Record<Role, CompanyNavKey[]> = {
     "pagina",
     "eventos",
     "treinos",
+    "professores",
+    "suporte",
     "configuracoes",
   ],
   gestor: [
@@ -48,12 +52,14 @@ const access: Record<Role, CompanyNavKey[]> = {
     "pagina",
     "eventos",
     "treinos",
+    "professores",
+    "suporte",
     "configuracoes",
   ],
-  recepcao: ["dashboard", "crm", "clientes", "mensageria", "eventos"],
-  financeiro: ["dashboard", "clientes", "financeiro"],
-  professor: ["dashboard", "clientes", "treinos"],
-  marketing: ["dashboard", "crm", "mensageria", "disparos", "pagina", "eventos"],
+  recepcao: ["dashboard", "crm", "clientes", "mensageria", "eventos", "suporte"],
+  financeiro: ["dashboard", "clientes", "financeiro", "suporte"],
+  professor: ["dashboard", "clientes", "treinos", "suporte"],
+  marketing: ["dashboard", "crm", "mensageria", "disparos", "pagina", "eventos", "suporte"],
   aluno: [],
 };
 

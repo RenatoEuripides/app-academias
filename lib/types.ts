@@ -115,6 +115,10 @@ export type UserAccount = {
   email: string;
   role: Role;
   title: string;
+  phone?: string;
+  specialty?: string;
+  planIds?: string[];
+  classIds?: string[];
 };
 
 export type Plan = {
@@ -149,6 +153,8 @@ export type Student = {
   planId: string;
   contractSigned: boolean;
   status: "ativo" | "inadimplente" | "trancado";
+  notes?: string;
+  coachId?: string;
 };
 
 export type Lead = {
@@ -161,6 +167,9 @@ export type Lead = {
   status: LeadStatus;
   interest: string;
   createdAt: string;
+  notes?: string;
+  owner?: string;
+  nextStep?: string;
 };
 
 export type Charge = {
@@ -174,6 +183,27 @@ export type Charge = {
   gateway: Gateway;
   status: PaymentStatus;
   createdAt: string;
+  kind?: "receita" | "despesa";
+  category?: string;
+  dueDate?: string;
+  notes?: string;
+};
+
+export type SupportStatus = "aberto" | "em_atendimento" | "resolvido";
+export type SupportPriority = "baixa" | "normal" | "alta";
+
+export type SupportTicket = {
+  id: string;
+  companyId: string;
+  studentId?: string;
+  requesterName: string;
+  requesterEmail: string;
+  subject: string;
+  category: "matricula" | "pagamento" | "treino" | "outro";
+  status: SupportStatus;
+  priority: SupportPriority;
+  createdAt: string;
+  messages: { id: string; from: "empresa" | "aluno"; author: string; text: string; at: string }[];
 };
 
 export type MessageThread = {
@@ -192,6 +222,7 @@ export type Campaign = {
   name: string;
   channel: "email" | "whatsapp";
   audience: string;
+  body?: string;
   status: "rascunho" | "enviada";
   sentAt?: string;
 };
@@ -243,6 +274,7 @@ export type WorkoutPlan = {
   name: string;
   monthlyPrice: number;
   focus: string;
+  coachId?: string;
 };
 
 export type Workout = {
@@ -275,5 +307,6 @@ export type AppState = {
   orders: TicketOrder[];
   workoutPlans: WorkoutPlan[];
   workouts: Workout[];
+  tickets: SupportTicket[];
   session: Session | null;
 };

@@ -12,14 +12,19 @@ import type {
   Company,
   Gateway,
   Lead,
+  MessageThread,
   PageBlock,
   PaymentMethod,
   Role,
   SportEvent,
   Student,
+  SupportTicket,
   TicketOrder,
   UserAccount,
   Workout,
+  WorkoutPlan,
+  ClassGroup,
+  Plan,
 } from "@/lib/types";
 
 type Store = AppState & {
@@ -72,7 +77,27 @@ type Store = AppState & {
   addCollaborator: (input: Omit<UserAccount, "id">) => void;
   createEvent: (input: Omit<SportEvent, "id" | "page" | "lots" | "coupons" | "photo"> & { lots: SportEvent["lots"]; coupons: SportEvent["coupons"] }) => void;
   addWorkout: (input: Omit<Workout, "id">) => void;
+  updateWorkout: (workoutId: string, patch: Partial<Workout>) => void;
   replyThread: (threadId: string, text: string) => void;
+  createThread: (input: Omit<MessageThread, "id" | "messages" | "preview" | "unread"> & { text: string }) => void;
+  createLead: (input: Omit<Lead, "id" | "createdAt" | "status"> & { status?: Lead["status"] }) => void;
+  updateLead: (leadId: string, patch: Partial<Lead>) => void;
+  convertLead: (leadId: string, input: { planId: string; classId: string; modality: string }) => Student | null;
+  createStudent: (input: Omit<Student, "id">) => Student;
+  updateStudent: (studentId: string, patch: Partial<Student>) => void;
+  createCharge: (input: Omit<Charge, "id" | "createdAt" | "gateway"> & { gateway?: Charge["gateway"] }) => void;
+  updateCharge: (chargeId: string, patch: Partial<Charge>) => void;
+  createTicket: (input: Omit<SupportTicket, "id" | "createdAt" | "messages" | "status"> & { text: string }) => SupportTicket;
+  replyTicket: (ticketId: string, input: { from: "empresa" | "aluno"; author: string; text: string }) => void;
+  updateTicket: (ticketId: string, patch: Partial<SupportTicket>) => void;
+  updateCollaborator: (userId: string, patch: Partial<UserAccount>) => void;
+  createPlan: (input: Omit<Plan, "id">) => void;
+  updatePlan: (planId: string, patch: Partial<Plan>) => void;
+  createClass: (input: Omit<ClassGroup, "id">) => void;
+  updateClass: (classId: string, patch: Partial<ClassGroup>) => void;
+  createWorkoutPlan: (input: Omit<WorkoutPlan, "id">) => void;
+  updateWorkoutPlan: (planId: string, patch: Partial<WorkoutPlan>) => void;
+  updateCampaign: (campaignId: string, patch: Partial<Campaign>) => void;
 };
 
 function cloneSeed(): AppState {
@@ -179,6 +204,7 @@ export const useAppStore = create<Store>()(
           planId: input.planId,
           contractSigned: true,
           status: "ativo",
+          notes: "",
         };
         const lead: Lead = {
           id: uid("ld"),
@@ -202,6 +228,9 @@ export const useAppStore = create<Store>()(
           gateway: company.gateway,
           status: "pago",
           createdAt: todayLabel(),
+          kind: "receita",
+          category: "Matrícula",
+          dueDate: todayLabel(),
         };
         const account: UserAccount = {
           id: uid("u"),
@@ -263,6 +292,9 @@ export const useAppStore = create<Store>()(
           gateway: company.gateway,
           status: amount === 0 ? "gratuito" : "pago",
           createdAt: todayLabel(),
+          kind: "receita",
+          category: "Evento",
+          dueDate: todayLabel(),
         };
         set((state) => ({
           orders: [order, ...state.orders],
@@ -323,6 +355,212 @@ export const useAppStore = create<Store>()(
         set((state) => ({
           workouts: [{ ...input, id: uid("wk") }, ...state.workouts],
         })),
+      updateWorkout: (workoutId, patch) =>
+        set((state) => ({
+          workouts: state.workouts.map((workout) => (workout.id === workoutId ? { ...workout, ...patch } : workout)),
+        })),
+      createThread: (input) =>
+        set((state) => ({
+          threads: [
+            {
+              id: uid("th"),
+              companyId: input.companyId,
+              name: input.name,
+              channel: input.channel,
+              preview: input.text,
+              unread: false,
+              messages: [{ id: uid("m"), from: "empresa", text: input.text, at: "Agora" }],
+            },
+            ...state.threads,
+          ],
+        })),
+      createLead: (input) =>
+        set((state) => ({
+          leads: [
+            {
+              ...input,
+              id: uid("ld"),
+              status: input.status ?? "novo",
+              createdAt: todayLabel(),
+            },
+            ...state.leads,
+          ],
+        })),
+      updateLead: (leadId, patch) =>
+        set((state) => ({
+          leads: state.leads.map((lead) => (lead.id === leadId ? { ...lead, ...patch } : lead)),
+        })),
+      convertLead: (leadId, input) => {
+        const lead = get().leads.find((item) => item.id === leadId);
+        if (!lead) return null;
+        const existing = get().students.find(
+          (student) => student.companyId === lead.companyId && student.email.toLowerCase() === lead.email.toLowerCase(),
+        );
+        if (existing) {
+          get().updateLead(leadId, { status: "matriculado" });
+          return existing;
+        }
+        const group = get().classes.find((item) => item.id === input.classId);
+        const plan = get().plans.find((item) => item.id === input.planId);
+        const student = get().createStudent({
+          companyId: lead.companyId,
+          name: lead.name,
+          email: lead.email,
+          phone: lead.phone,
+          document: "",
+          birthDate: "",
+          modality: input.modality,
+          classId: input.classId,
+          planId: input.planId,
+          contractSigned: false,
+          status: "ativo",
+          coachId: group?.coachId,
+          notes: lead.notes ?? "",
+        });
+        get().createCharge({
+          companyId: lead.companyId,
+          studentId: student.id,
+          leadId: lead.id,
+          description: `Matrícula ${plan?.name ?? "plano"}`,
+          amount: plan?.price ?? 0,
+          method: "pix",
+          status: "pendente",
+          kind: "receita",
+          category: "Matrícula",
+          dueDate: todayLabel(),
+        });
+        get().updateLead(leadId, { status: "matriculado", nextStep: "Matrícula criada" });
+        return student;
+      },
+      createStudent: (input) => {
+        const student: Student = { ...input, id: uid("al") };
+        const account: UserAccount = {
+          id: uid("u"),
+          companyId: input.companyId,
+          name: input.name,
+          email: input.email,
+          role: "aluno",
+          title: "Aluno",
+        };
+        set((state) => ({
+          students: [...state.students, student],
+          users: state.users.some((user) => user.email.toLowerCase() === input.email.toLowerCase())
+            ? state.users
+            : [...state.users, account],
+        }));
+        return student;
+      },
+      updateStudent: (studentId, patch) =>
+        set((state) => ({
+          students: state.students.map((student) => (student.id === studentId ? { ...student, ...patch } : student)),
+          users: state.users.map((user) => {
+            const student = state.students.find((item) => item.id === studentId);
+            if (!student || user.email !== student.email || user.role !== "aluno") return user;
+            return {
+              ...user,
+              name: patch.name ?? user.name,
+              email: patch.email ?? user.email,
+            };
+          }),
+        })),
+      createCharge: (input) => {
+        const company = get().companies.find((item) => item.id === input.companyId);
+        set((state) => ({
+          charges: [
+            {
+              ...input,
+              id: uid("cb"),
+              gateway: input.gateway ?? company?.gateway ?? "asaas",
+              createdAt: todayLabel(),
+            },
+            ...state.charges,
+          ],
+        }));
+      },
+      updateCharge: (chargeId, patch) =>
+        set((state) => ({
+          charges: state.charges.map((charge) => (charge.id === chargeId ? { ...charge, ...patch } : charge)),
+        })),
+      createTicket: (input) => {
+        const ticket: SupportTicket = {
+          id: uid("tk"),
+          companyId: input.companyId,
+          studentId: input.studentId,
+          requesterName: input.requesterName,
+          requesterEmail: input.requesterEmail,
+          subject: input.subject,
+          category: input.category,
+          status: "aberto",
+          priority: input.priority,
+          createdAt: todayLabel(),
+          messages: [{ id: uid("tm"), from: "aluno", author: input.requesterName, text: input.text, at: "Agora" }],
+        };
+        set((state) => ({ tickets: [ticket, ...state.tickets] }));
+        return ticket;
+      },
+      replyTicket: (ticketId, input) =>
+        set((state) => ({
+          tickets: state.tickets.map((ticket) =>
+            ticket.id === ticketId
+              ? {
+                  ...ticket,
+                  status: ticket.status === "resolvido" ? "em_atendimento" : ticket.status === "aberto" && input.from === "empresa" ? "em_atendimento" : ticket.status,
+                  messages: [...ticket.messages, { id: uid("tm"), from: input.from, author: input.author, text: input.text, at: "Agora" }],
+                }
+              : ticket,
+          ),
+        })),
+      updateTicket: (ticketId, patch) =>
+        set((state) => ({
+          tickets: state.tickets.map((ticket) => (ticket.id === ticketId ? { ...ticket, ...patch } : ticket)),
+        })),
+      updateCollaborator: (userId, patch) =>
+        set((state) => ({
+          users: state.users.map((user) => (user.id === userId ? { ...user, ...patch } : user)),
+        })),
+      createPlan: (input) =>
+        set((state) => ({
+          plans: [...state.plans, { ...input, id: uid("pl") }],
+        })),
+      updatePlan: (planId, patch) =>
+        set((state) => ({
+          plans: state.plans.map((plan) => (plan.id === planId ? { ...plan, ...patch } : plan)),
+        })),
+      createClass: (input) =>
+        set((state) => ({
+          classes: [...state.classes, { ...input, id: uid("cl") }],
+        })),
+      updateClass: (classId, patch) =>
+        set((state) => ({
+          classes: state.classes.map((item) => (item.id === classId ? { ...item, ...patch } : item)),
+          users:
+            patch.coachId === undefined
+              ? state.users
+              : state.users.map((user) => {
+                  if (user.role !== "professor") return user;
+                  const current = user.classIds ?? [];
+                  if (user.id === patch.coachId) {
+                    return current.includes(classId) ? user : { ...user, classIds: [...current, classId] };
+                  }
+                  return { ...user, classIds: current.filter((id) => id !== classId) };
+                }),
+          students:
+            patch.coachId === undefined
+              ? state.students
+              : state.students.map((student) => (student.classId === classId ? { ...student, coachId: patch.coachId } : student)),
+        })),
+      createWorkoutPlan: (input) =>
+        set((state) => ({
+          workoutPlans: [...state.workoutPlans, { ...input, id: uid("wp") }],
+        })),
+      updateWorkoutPlan: (planId, patch) =>
+        set((state) => ({
+          workoutPlans: state.workoutPlans.map((plan) => (plan.id === planId ? { ...plan, ...patch } : plan)),
+        })),
+      updateCampaign: (campaignId, patch) =>
+        set((state) => ({
+          campaigns: state.campaigns.map((campaign) => (campaign.id === campaignId ? { ...campaign, ...patch } : campaign)),
+        })),
       replyThread: (threadId, text) =>
         set((state) => ({
           threads: state.threads.map((thread) =>
@@ -341,9 +579,9 @@ export const useAppStore = create<Store>()(
         })),
     }),
     {
-      name: "volt-arena-demo-v6",
+      name: "volt-arena-demo-v7",
       partialize: (state) => {
-        const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, updateEvent, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, replyThread, ...data } = state;
+        const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, updateEvent, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, updateWorkout, replyThread, createThread, createLead, updateLead, convertLead, createStudent, updateStudent, createCharge, updateCharge, createTicket, replyTicket, updateTicket, updateCollaborator, createPlan, updatePlan, createClass, updateClass, createWorkoutPlan, updateWorkoutPlan, updateCampaign, ...data } = state;
         void hydrated;
         void setHydrated;
         void login;
@@ -362,7 +600,27 @@ export const useAppStore = create<Store>()(
         void addCollaborator;
         void createEvent;
         void addWorkout;
+        void updateWorkout;
         void replyThread;
+        void createThread;
+        void createLead;
+        void updateLead;
+        void convertLead;
+        void createStudent;
+        void updateStudent;
+        void createCharge;
+        void updateCharge;
+        void createTicket;
+        void replyTicket;
+        void updateTicket;
+        void updateCollaborator;
+        void createPlan;
+        void updatePlan;
+        void createClass;
+        void updateClass;
+        void createWorkoutPlan;
+        void updateWorkoutPlan;
+        void updateCampaign;
         return data;
       },
       onRehydrateStorage: () => (state) => {
