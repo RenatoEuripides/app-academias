@@ -5,7 +5,7 @@ import { CompanyGuard } from "@/components/guard";
 import { CompanyTheme } from "@/components/company-theme";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/format";
-import { useAppStore, useSessionUser } from "@/lib/store";
+import { useAppStore, useCompany, useSessionUser } from "@/lib/store";
 
 export default function AlunoPage() {
   const params = useParams<{ slug: string }>();
@@ -17,16 +17,16 @@ export default function AlunoPage() {
   const classes = useAppStore((state) => state.classes);
   const charges = useAppStore((state) => state.charges);
   const workouts = useAppStore((state) => state.workouts);
+  const company = useCompany(params.slug);
+  const student = students.find((item) => item.companyId === company?.id && item.email === user?.email);
+  const plan = plans.find((item) => item.id === student?.planId);
+  const group = classes.find((item) => item.id === student?.classId);
+  const myCharges = charges.filter((item) => item.studentId === student?.id);
+  const myWorkouts = workouts.filter((item) => item.classId === student?.classId);
 
   return (
     <CompanyGuard slug={params.slug} allow={["aluno"]}>
-      {(company) => {
-        const student = students.find((item) => item.companyId === company.id && item.email === user?.email);
-        const plan = plans.find((item) => item.id === student?.planId);
-        const group = classes.find((item) => item.id === student?.classId);
-        const myCharges = charges.filter((item) => item.studentId === student?.id);
-        const myWorkouts = workouts.filter((item) => item.classId === student?.classId);
-        return (
+      {company ? (
           <CompanyTheme company={company}>
             <div className="mx-auto min-h-screen max-w-4xl px-4 py-6">
               <div className="flex items-center justify-between">
@@ -76,8 +76,7 @@ export default function AlunoPage() {
               </section>
             </div>
           </CompanyTheme>
-        );
-      }}
+      ) : null}
     </CompanyGuard>
   );
 }

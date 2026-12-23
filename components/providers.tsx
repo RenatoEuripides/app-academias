@@ -20,7 +20,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
       <TooltipProvider>
-        {hydrated ? children : <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando a operação...</div>}
+        {children}
+        {!hydrated ? (
+          <div className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-black/80 px-4 py-2 text-center text-xs text-muted-foreground">
+            Carregando a operação...
+          </div>
+        ) : null}
         <Toaster theme="dark" />
       </TooltipProvider>
     </ThemeProvider>

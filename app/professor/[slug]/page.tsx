@@ -6,7 +6,7 @@ import { CompanyGuard } from "@/components/guard";
 import { CompanyTheme } from "@/components/company-theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAppStore, useSessionUser } from "@/lib/store";
+import { useAppStore, useCompany, useSessionUser } from "@/lib/store";
 
 export default function ProfessorPage() {
   const params = useParams<{ slug: string }>();
@@ -19,13 +19,13 @@ export default function ProfessorPage() {
   const addWorkout = useAppStore((state) => state.addWorkout);
   const [title, setTitle] = useState("");
   const [classId, setClassId] = useState("");
+  const company = useCompany(params.slug);
+  const companyClasses = classes.filter((item) => item.companyId === company?.id);
+  const companyWorkouts = workouts.filter((item) => item.companyId === company?.id);
 
   return (
     <CompanyGuard slug={params.slug} allow={["professor", "dono", "gestor"]}>
-      {(company) => {
-        const companyClasses = classes.filter((item) => item.companyId === company.id);
-        const companyWorkouts = workouts.filter((item) => item.companyId === company.id);
-        return (
+      {company ? (
           <CompanyTheme company={company}>
             <div className="mx-auto min-h-screen max-w-4xl px-4 py-6">
               <div className="flex items-center justify-between">
@@ -73,8 +73,7 @@ export default function ProfessorPage() {
               </div>
             </div>
           </CompanyTheme>
-        );
-      }}
+      ) : null}
     </CompanyGuard>
   );
 }

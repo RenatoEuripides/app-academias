@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { homeForRole } from "@/lib/permissions";
 import { useAppStore, useCompany, useSessionUser } from "@/lib/store";
-import type { Role } from "@/lib/types";
+import type { Company, Role } from "@/lib/types";
 
 export function CompanyGuard({
   slug,
@@ -13,14 +13,17 @@ export function CompanyGuard({
 }: {
   slug: string;
   allow: Role[];
-  children: (company: NonNullable<ReturnType<typeof useCompany>>) => React.ReactNode;
+  children: React.ReactNode | ((company: Company) => React.ReactNode);
 }) {
   const router = useRouter();
   const company = useCompany(slug);
   const user = useSessionUser();
   const session = useAppStore((state) => state.session);
+  const hydrated = useAppStore((state) => state.hydrated);
+  const content = typeof children === "function" ? (company ? children(company) : null) : children;
 
   useEffect(() => {
+    if (!hydrated) return;
     if (!company) return;
     if (!session || !user) {
       router.replace("/login");
@@ -29,13 +32,17 @@ export function CompanyGuard({
     if (user.companyId !== company.id || !allow.includes(user.role)) {
       router.replace(homeForRole(user.role, company.slug));
     }
-  }, [allow, company, router, session, user]);
+  }, [allow, company, hydrated, router, session, user]);
 
-  if (!company) {
-    return <p className="p-6 text-sm text-muted-foreground">Empresa não encontrada.</p>;
-  }
-  if (!user || user.companyId !== company.id || !allow.includes(user.role)) {
-    return <p className="p-6 text-sm text-muted-foreground">Redirecionando...</p>;
-  }
-  return <>{children(company)}</>;
+  return (
+    <>
+      {content}
+      {hydrated && !company ? (
+        <p className="p-6 text-sm text-muted-foreground">Empresa não encontrada.</p>
+      ) : null}
+      {hydrated && company && (!user || user.companyId !== company.id || !allow.includes(user.role)) ? (
+        <p className="p-6 text-sm text-muted-foreground">Redirecionando...</p>
+      ) : null}
+    </>
+  );
 }
