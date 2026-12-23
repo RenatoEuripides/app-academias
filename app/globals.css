@@ -122,9 +122,17 @@
   object-position: center 60%;
 }
 
+.hero-photo.hero-photo-swim {
+  object-position: center 38%;
+}
+
 @media (min-width: 768px) {
   .hero-photo {
     object-position: center;
+  }
+
+  .hero-photo.hero-photo-swim {
+    object-position: center 42%;
   }
 }
 

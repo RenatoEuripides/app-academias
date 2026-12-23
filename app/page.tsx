@@ -142,7 +142,7 @@ export default function HomePage() {
             key={sport.photo}
             src={sport.name === "Crossfit" ? photos.hero : sport.photo}
             alt={sport.name}
-            className="hero-photo hero-drift absolute inset-0"
+            className={`hero-photo hero-drift absolute inset-0 ${sport.name === "Natação" ? "hero-photo-swim" : ""}`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/30 md:hidden" />
           <div className="hero-scrim absolute inset-0 hidden md:block" />
