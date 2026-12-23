@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CheckoutPanel } from "@/components/checkout-panel";
 import { CompanyTheme } from "@/components/company-theme";
@@ -16,6 +16,7 @@ import { useAppStore, useCompany } from "@/lib/store";
 
 export default function MatriculaPage() {
   const params = useParams<{ slug: string }>();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const company = useCompany(params.slug);
   const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
@@ -31,8 +32,8 @@ export default function MatriculaPage() {
     birthDate: "",
     modality: "",
     classId: "",
-    planId: "",
-    fidelity: true,
+    planId: searchParams.get("plano") ?? "",
+    fidelity: false,
     contract: false,
   });
 
@@ -57,6 +58,9 @@ export default function MatriculaPage() {
             <h1 className="mt-2 font-display text-5xl">Matrícula</h1>
             <p className="text-sm text-white">Etapa {step} de 3. O cadastro entra no CRM e no financeiro desta empresa.</p>
           </div>
+        </div>
+        <div className="step-bar" aria-hidden="true">
+          <span style={{ width: `${(step / 3) * 100}%`, background: company.primary }} />
         </div>
         <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-3 border border-border bg-card p-5">
@@ -129,7 +133,11 @@ export default function MatriculaPage() {
                   toast.error("Complete os dados, a turma, o plano e o contrato.");
                   return;
                 }
-                enrollStudent({ ...form, companyId: company.id, method });
+                if (!form.fidelity) {
+                  toast.error("Aceite a fidelidade do plano escolhido.");
+                  return;
+                }
+              enrollStudent({ ...form, companyId: company.id, method });
                 login(form.email);
                 toast.success("Matrícula confirmada.");
                 router.push(`/aluno/${company.slug}`);

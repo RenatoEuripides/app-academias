@@ -20,7 +20,8 @@ export default function PublicCompanyPage() {
   return (
     <CompanyTheme company={company}>
       <div className="min-h-screen">
-        <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
+        <header className="sticky top-0 z-30 border-b border-border bg-black/85 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center font-display text-2xl text-black" style={{ background: company.primary }}>
               {company.logoText}
@@ -37,6 +38,7 @@ export default function PublicCompanyPage() {
           >
             Matricular
           </Link>
+          </div>
         </header>
         <div className="mx-auto max-w-6xl px-4 pb-16">
           <PageRenderer company={company} blocks={company.page} plans={plans} classes={classes} />
@@ -77,6 +79,18 @@ export default function PublicCompanyPage() {
               ))}
             </div>
           </section>
+        </div>
+        <div className="sticky-enroll">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+            <p className="text-sm">{company.bannerLabel}</p>
+            <Link
+              href={`/e/${company.slug}/matricula`}
+              className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-black"
+              style={{ background: company.primary }}
+            >
+              Matricular
+            </Link>
+          </div>
         </div>
       </div>
     </CompanyTheme>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SportPhoto } from "@/components/sport-photo";
 import { money } from "@/lib/format";
@@ -20,6 +21,24 @@ export function PageRenderer({
   event?: SportEvent;
 }) {
   const heroPhoto = event?.photo ?? company.photo ?? photos.hero;
+  const [modality, setModality] = useState("Todas");
+  const [planId, setPlanId] = useState(plans[0]?.id ?? "");
+  const [lightbox, setLightbox] = useState<string | null>(null);
+
+  const visibleClasses = useMemo(
+    () => (modality === "Todas" ? classes : classes.filter((item) => item.modality === modality)),
+    [classes, modality],
+  );
+  const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
+
+  useEffect(() => {
+    if (!lightbox) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setLightbox(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
 
   return (
     <div className="space-y-8">
@@ -27,7 +46,7 @@ export function PageRenderer({
         <section key={block.id}>
           {block.type === "hero" ? (
             <div className="relative min-h-[420px] overflow-hidden">
-              <SportPhoto src={heroPhoto} alt={block.title} className="absolute inset-0" />
+              <SportPhoto src={heroPhoto} alt={block.title} className="hero-drift absolute inset-0" />
               <div className="hero-scrim absolute inset-0 opacity-90" />
               <div className="relative flex min-h-[420px] flex-col justify-end p-6 md:p-10">
                 <p className="text-sm" style={{ color: company.primary }}>
@@ -53,22 +72,47 @@ export function PageRenderer({
               <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {company.modalities.map((item) => (
-                  <div key={item} className="border border-border bg-card px-4 py-5">
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => {
+                      setModality(item);
+                      document.getElementById("grade-da-semana")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className={`border bg-card px-4 py-5 text-left ${modality === item ? "border-primary" : "border-border"}`}
+                  >
                     <p className="font-display text-2xl" style={{ color: company.primary }}>
                       {item}
                     </p>
-                  </div>
+                    <p className="mt-2 text-sm text-muted-foreground">Ver horários desta modalidade</p>
+                  </button>
                 ))}
               </div>
             </div>
           ) : null}
 
           {block.type === "horarios" ? (
-            <div>
+            <div id="grade-da-semana" className="scroll-mt-24">
               <h2 className="font-display text-4xl">{block.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{company.hours}</p>
+              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+                {["Todas", ...company.modalities].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="sport-chip shrink-0"
+                    aria-pressed={modality === item}
+                    onClick={() => setModality(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
               <div className="mt-4 divide-y divide-border border-y border-border">
-                {classes.map((item) => (
+                {visibleClasses.length === 0 ? (
+                  <p className="py-4 text-sm text-muted-foreground">Nenhuma turma nesta modalidade. Escolha outra ou veja todas.</p>
+                ) : null}
+                {visibleClasses.map((item) => (
                   <div key={item.id} className="flex flex-col gap-1 py-3 md:flex-row md:justify-between">
                     <span>
                       {item.name}
@@ -87,7 +131,12 @@ export function PageRenderer({
               <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {plans.map((plan) => (
-                  <div key={plan.id} className="border border-border bg-card p-5">
+                  <button
+                    key={plan.id}
+                    type="button"
+                    onClick={() => setPlanId(plan.id)}
+                    className={`border bg-card p-5 text-left ${selectedPlan?.id === plan.id ? "border-primary" : "border-border"}`}
+                  >
                     <p className="font-display text-3xl">{plan.name}</p>
                     <p className="mt-1 text-lg" style={{ color: company.primary }}>
                       {money(plan.price)}
@@ -96,9 +145,18 @@ export function PageRenderer({
                     <p className="mt-2 text-sm">
                       {plan.fidelityMonths > 0 ? `Fidelidade de ${plan.fidelityMonths} meses` : "Sem fidelidade"}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
+              {selectedPlan && !event ? (
+                <Link
+                  href={`/e/${company.slug}/matricula?plano=${selectedPlan.id}`}
+                  className="mt-4 inline-flex min-h-11 items-center px-5 text-sm font-semibold text-black"
+                  style={{ background: company.primary }}
+                >
+                  Matricular no plano {selectedPlan.name}
+                </Link>
+              ) : null}
             </div>
           ) : null}
 
@@ -125,12 +183,14 @@ export function PageRenderer({
               <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {(company.gallery ?? [company.photo]).slice(0, 4).map((src, index, list) => (
-                  <div
+                  <button
                     key={`${src}-${index}`}
-                    className={`overflow-hidden ${list.length === 3 && index === 0 ? "col-span-2 min-h-56" : "min-h-40 md:min-h-52"}`}
+                    type="button"
+                    onClick={() => setLightbox(src)}
+                    className={`photo-zoom overflow-hidden ${list.length === 3 && index === 0 ? "col-span-2 min-h-56" : "min-h-40 md:min-h-52"}`}
                   >
                     <SportPhoto src={src} alt={`${company.name}, foto ${index + 1}`} />
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -159,7 +219,7 @@ export function PageRenderer({
               </div>
               <Link
                 href={event ? `/e/${company.slug}/eventos/${event.slug}` : `/e/${company.slug}/matricula`}
-                className="inline-flex h-11 items-center px-5 font-semibold text-black"
+                className="inline-flex min-h-11 items-center px-5 font-semibold text-black"
                 style={{ background: company.primary }}
               >
                 {event ? "Garantir ingresso" : "Fazer matrícula"}
@@ -168,6 +228,19 @@ export function PageRenderer({
           ) : null}
         </section>
       ))}
+
+      {lightbox ? (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+          <button
+            type="button"
+            className="absolute right-4 top-4 inline-flex min-h-11 items-center bg-primary px-4 text-sm font-semibold text-black"
+            onClick={() => setLightbox(null)}
+          >
+            Fechar foto
+          </button>
+          <img src={lightbox} alt="Foto ampliada" className="max-h-[86vh] max-w-full object-contain" />
+        </div>
+      ) : null}
     </div>
   );
 }

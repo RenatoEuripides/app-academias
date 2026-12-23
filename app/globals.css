@@ -145,7 +145,7 @@ details.faq-item summary {
 
 details.faq-item summary::after {
   content: "+";
-  color: #78ff00;
+  color: var(--primary);
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -169,6 +169,112 @@ details.faq-item summary::-webkit-details-marker {
     #78ff00 0 28px,
     transparent 28px 40px
   );
+  background-size: 40px 6px;
+  animation: lane-move 1.8s linear infinite;
+}
+
+@keyframes lane-move {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+
+@keyframes hero-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.hero-drift {
+  animation: hero-drift 16s ease-in-out infinite alternate;
+}
+
+.photo-zoom {
+  overflow: hidden;
+}
+
+.photo-zoom .sport-photo {
+  transition: transform 500ms ease;
+}
+
+.photo-zoom:hover .sport-photo,
+.photo-zoom:focus-within .sport-photo {
+  transform: scale(1.05);
+}
+
+.site-header {
+  transition: background-color 200ms ease, border-color 200ms ease, backdrop-filter 200ms ease;
+}
+
+.site-header.is-stuck {
+  background: rgba(0, 0, 0, 0.82);
+  border-bottom: 1px solid #333333;
+  backdrop-filter: blur(14px);
+}
+
+.sport-chip {
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0 14px;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.sport-chip[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000000;
+}
+
+.ticker {
+  overflow: hidden;
+  border-block: 1px solid #333333;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  padding: 12px 0;
+  animation: ticker-move 28s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.step-bar {
+  height: 4px;
+  background: #333333;
+}
+
+.step-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width 280ms ease;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.88);
+  padding: 24px;
+}
+
+.sticky-enroll {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  border-top: 1px solid #333333;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px);
 }
 
 .clip-panel {
