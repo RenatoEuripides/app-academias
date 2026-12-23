@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { BarList } from "@/components/bar-list";
 import { EmptyState } from "@/components/empty-state";
+import { StatGrid } from "@/components/stat-grid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCompanyItems } from "@/lib/hooks";
@@ -27,6 +29,24 @@ export default function SuportePage() {
     <div>
       <h1 className="font-display text-3xl">Suporte</h1>
       <p className="mt-1 text-sm text-muted-foreground">Chamados abertos pelos alunos. A equipe responde e muda a situação.</p>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Chamados", value: String(tickets.length) },
+            { label: "Abertos", value: String(tickets.filter((ticket) => ticket.status === "aberto").length) },
+            { label: "Em atendimento", value: String(tickets.filter((ticket) => ticket.status === "em_atendimento").length) },
+            { label: "Resolvidos", value: String(tickets.filter((ticket) => ticket.status === "resolvido").length) },
+            { label: "Prioridade alta", value: String(tickets.filter((ticket) => ticket.priority === "alta" && ticket.status !== "resolvido").length) },
+            { label: "Pagamento", value: String(tickets.filter((ticket) => ticket.category === "pagamento").length) },
+          ]}
+        />
+      </div>
+      <section className="mt-5 border border-border p-4">
+        <h2 className="font-display text-3xl">Chamados por categoria</h2>
+        <div className="mt-4">
+          <BarList items={["treino", "pagamento", "matricula", "outro"].map((category) => ({ label: category, value: tickets.filter((ticket) => ticket.category === category).length }))} />
+        </div>
+      </section>
       <div className="mt-5 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-2">
           {tickets.length === 0 ? <EmptyState title="Nenhum chamado" body="Quando o aluno abrir um pedido na área dele, ele aparece aqui." /> : null}

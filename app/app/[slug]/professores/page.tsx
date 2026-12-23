@@ -6,6 +6,8 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BarList } from "@/components/bar-list";
+import { StatGrid } from "@/components/stat-grid";
 import { money } from "@/lib/format";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
@@ -50,6 +52,24 @@ export default function ProfessoresPage() {
         </div>
         <Link href={`/professor/${company.slug}`} className="text-sm text-primary">Abrir área do professor</Link>
       </div>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Professores", value: String(coaches.length) },
+            { label: "Com plano vinculado", value: String(coaches.filter((coach) => (coach.planIds ?? []).length > 0).length) },
+            { label: "Turmas com professor", value: String(classes.filter((item) => item.coachId).length) },
+            { label: "Turmas sem professor", value: String(classes.filter((item) => !item.coachId).length) },
+            { label: "Alunos com professor", value: String(students.filter((student) => student.coachId).length) },
+            { label: "Planos da unidade", value: String(plans.length) },
+          ]}
+        />
+      </div>
+      <section className="mt-5 border border-border p-4">
+        <h2 className="font-display text-3xl">Alunos por professor</h2>
+        <div className="mt-4">
+          <BarList items={coaches.map((coach) => ({ label: coach.name, value: students.filter((student) => student.coachId === coach.id).length }))} />
+        </div>
+      </section>
 
       <form
         className="mt-5 grid gap-2 border border-border p-4 md:grid-cols-5"

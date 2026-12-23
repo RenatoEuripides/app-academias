@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StatGrid } from "@/components/stat-grid";
 import { useAppStore, useCompany } from "@/lib/store";
 import type { Gateway } from "@/lib/types";
 
@@ -18,6 +19,18 @@ export default function ConfiguracoesPage() {
   return (
     <div className="max-w-xl">
       <h1 className="font-display text-3xl">Configurações</h1>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Modalidades", value: String(company.modalities.length) },
+            { label: "Fotos da galeria", value: String(company.gallery.length) },
+            { label: "Blocos da página", value: String(company.page.length) },
+            { label: "Banco ativo", value: company.gateway === "asaas" ? "Asaas" : "Stripe" },
+            { label: "Telefone", value: company.phone ? "Preenchido" : "Pendente" },
+            { label: "Endereço", value: company.address ? "Preenchido" : "Pendente" },
+          ]}
+        />
+      </div>
       <div className="mt-5 space-y-3 border border-border p-4">
         <Label>Nome</Label>
         <Input defaultValue={company.name} onBlur={(event) => updateCompany(company.id, { name: event.target.value })} />

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PageBuilder } from "@/components/page-builder";
 import { PageRenderer } from "@/components/page-renderer";
 import { PhotoPicker } from "@/components/photo-picker";
+import { StatGrid } from "@/components/stat-grid";
 import { Button } from "@/components/ui/button";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
@@ -42,6 +43,18 @@ export default function PaginaEditorPage() {
         >
           Publicar página
         </Button>
+      </div>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Blocos", value: String(current.length) },
+            { label: "Planos na página", value: String(plans.filter((plan) => plan.active !== false).length) },
+            { label: "Turmas na grade", value: String(classes.length) },
+            { label: "Fotos da galeria", value: String(gallery.length) },
+            { label: "Seções livres", value: String(current.filter((block) => block.type === "livre").length) },
+            { label: "Modalidades", value: String(company.modalities.length) },
+          ]}
+        />
       </div>
       <div className="mt-5 border border-border p-4">
         <h2 className="font-display text-2xl">Fotos da unidade</h2>

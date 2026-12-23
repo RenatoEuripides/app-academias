@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { BarList } from "@/components/bar-list";
+import { StatGrid } from "@/components/stat-grid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCompanyItems } from "@/lib/hooks";
@@ -12,19 +14,15 @@ export default function TreinosEmpresaPage() {
   const params = useParams<{ slug: string }>();
   const company = useCompany(params.slug);
   const plans = useCompanyItems(useAppStore((state) => state.workoutPlans), company?.id);
-  const memberships = useCompanyItems(useAppStore((state) => state.plans), company?.id);
   const workouts = useCompanyItems(useAppStore((state) => state.workouts), company?.id);
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
+  const students = useCompanyItems(useAppStore((state) => state.students), company?.id);
   const coaches = useCompanyItems(useAppStore((state) => state.users), company?.id).filter((user) => user.role === "professor");
   const createWorkoutPlan = useAppStore((state) => state.createWorkoutPlan);
   const updateWorkoutPlan = useAppStore((state) => state.updateWorkoutPlan);
-  const createPlan = useAppStore((state) => state.createPlan);
-  const updatePlan = useAppStore((state) => state.updatePlan);
   const createClass = useAppStore((state) => state.createClass);
   const updateClass = useAppStore((state) => state.updateClass);
   const addWorkout = useAppStore((state) => state.addWorkout);
-  const [planName, setPlanName] = useState("");
-  const [planPrice, setPlanPrice] = useState("");
   const [className, setClassName] = useState("");
   const [workoutTitle, setWorkoutTitle] = useState("");
   const [trainingName, setTrainingName] = useState("");
@@ -35,34 +33,29 @@ export default function TreinosEmpresaPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl">Treinos e turmas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">A empresa cadastra planos, turmas e o plano de treino. O professor monta a aula na área dele.</p>
+        <p className="mt-1 text-sm text-muted-foreground">A empresa cadastra turmas e o plano de treino. Os planos de matrícula ficam em Planos.</p>
       </div>
-
+      <StatGrid
+        items={[
+          { label: "Turmas", value: String(classes.length) },
+          { label: "Alunos nas turmas", value: String(students.length) },
+          { label: "Vagas", value: String(classes.reduce((sum, item) => sum + item.capacity, 0)) },
+          { label: "Aulas publicadas", value: String(workouts.length) },
+          { label: "Planos de treino", value: String(plans.length) },
+          { label: "Turmas sem professor", value: String(classes.filter((item) => !item.coachId).length) },
+        ]}
+      />
       <section className="border border-border p-4">
-        <h2 className="font-display text-3xl">Planos de matrícula</h2>
-        <form
-          className="mt-3 flex flex-col gap-2 md:flex-row"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!planName) return;
-            createPlan({ companyId: company.id, name: planName, price: Number(planPrice) || 0, fidelityMonths: 0, description: "Plano criado pela empresa." });
-            setPlanName("");
-            setPlanPrice("");
-            toast.success("Plano criado.");
-          }}
-        >
-          <Input value={planName} onChange={(event) => setPlanName(event.target.value)} placeholder="Nome do plano" />
-          <Input value={planPrice} onChange={(event) => setPlanPrice(event.target.value)} placeholder="Valor mensal" />
-          <Button type="submit">Criar plano</Button>
-        </form>
-        <div className="mt-3 space-y-2">
-          {memberships.map((plan) => (
-            <div key={plan.id} className="grid gap-2 border border-border p-3 md:grid-cols-3">
-              <Input defaultValue={plan.name} onBlur={(event) => updatePlan(plan.id, { name: event.target.value })} />
-              <Input defaultValue={String(plan.price)} onBlur={(event) => updatePlan(plan.id, { price: Number(event.target.value) || 0 })} />
-              <Input defaultValue={plan.description} onBlur={(event) => updatePlan(plan.id, { description: event.target.value })} />
-            </div>
-          ))}
+        <h2 className="font-display text-3xl">Ocupação das turmas</h2>
+        <div className="mt-4">
+          <BarList
+            maxValue={100}
+            formatValue={(value) => `${value}%`}
+            items={classes.map((item) => {
+              const count = students.filter((student) => student.classId === item.id).length;
+              return { label: item.name, value: item.capacity ? Math.round((count / item.capacity) * 100) : 0, hint: `${count} de ${item.capacity} alunos` };
+            })}
+          />
         </div>
       </section>
 
