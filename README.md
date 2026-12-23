@@ -1,0 +1,36 @@
+# VOLT
+
+Protótipo web white-label para gestão de academias, estúdios, boxes, escolas de natação, dojos e arenas.
+
+Esta versão é somente frontend. Login, matrícula, pagamentos, disparos e mensagens usam dados de demonstração salvos no navegador.
+
+## O que dá para fazer
+
+- Criar uma empresa com logo, cores, banner e gateway Asaas ou Stripe
+- Entrar com contas de demonstração de dono, gestor, recepção, financeiro, professor, marketing e aluno
+- Abrir a página pública de cada empresa e fazer matrícula
+- Comprar ingresso de evento com lote, cupom e checkout na identidade visual da empresa
+- Operar CRM, clientes, financeiro, mensageria, disparos, colaboradores, página pública e treinos
+
+## Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+O servidor de desenvolvimento sobe em `http://127.0.0.1:4317`.
+
+## Contas de demonstração
+
+- Dono da Forja Cross: `zara.b@example.net`
+- Aluna da Forja Cross: `hannah.h@example.com`
+- Marketing da Forja Cross: `nina.forja@example.com`
+- Aluno da Maré Azul: `theo.mare@example.com`
+- Professor da Forja Cross: `leo.a@example.org`
+
+A lista completa aparece na tela de login.
+
+## Manual
+
+O histórico de cada build publicada fica em [`manual do app.md`](manual%20do%20app.md).
