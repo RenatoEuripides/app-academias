@@ -1,5 +1,19 @@
 # Manual do app
 
+## Build nº 7 — 23/12/2026
+
+O painel separa o funil de venda do cadastro, ganha a gestão de planos e passa a definir valor e quantidade de cada lote do evento.
+
+### O que mudou
+
+- O CRM vira painel com indicadores e as etapas Lead, Recebeu Proposta, Aguardando Assinatura Contrato, Aguardando Pagamento e Cliente
+- O cadastro e a edição do cliente e do contato ficam em Clientes
+- A página Planos cria, edita, desativa e mostra indicadores de cada plano
+- O evento permite definir nome, valor e quantidade de cada lote, além de cupom
+- O financeiro configura o banco Asaas ou Stripe sem mudar a marca do checkout
+- Mensageria e disparos compartilham o vínculo de WhatsApp oficial, e-mail e SMS
+- Cada página administrativa mostra indicadores dos próprios dados
+
 ## Build nº 6 — 23/12/2026
 
 O painel da empresa passa a operar o dia a dia: indicadores, CRM editável, clientes, financeiro, suporte, professores, turmas e as áreas de professor e aluno.
