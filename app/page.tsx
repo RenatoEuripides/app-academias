@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SportPhoto } from "@/components/sport-photo";
@@ -42,6 +42,76 @@ const modules = [
   },
 ];
 
+function previewAt(clientX: number, clientY: number, apply: (key: string) => void) {
+  const hit = document.elementFromPoint(clientX, clientY);
+  const direct = hit?.closest<HTMLElement>("[data-preview]");
+  if (direct?.dataset.preview) {
+    apply(direct.dataset.preview);
+    return;
+  }
+  const group = hit?.closest<HTMLElement>(".pass-preview");
+  if (!group) return;
+  let nearest: HTMLElement | null = null;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const item of group.querySelectorAll<HTMLElement>("[data-preview]")) {
+    const rect = item.getBoundingClientRect();
+    const dx = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
+    const dy = clientY < rect.top ? rect.top - clientY : clientY > rect.bottom ? clientY - rect.bottom : 0;
+    const next = Math.hypot(dx, dy);
+    if (next < distance) {
+      distance = next;
+      nearest = item;
+    }
+  }
+  if (nearest?.dataset.preview && distance < 48) apply(nearest.dataset.preview);
+}
+
+function PassGroup({
+  apply,
+  className,
+  children,
+}: {
+  apply: (key: string) => void;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const row = node;
+    function onTouchMove(event: globalThis.TouchEvent) {
+      const touch = event.touches[0];
+      if (!touch) return;
+      previewAt(touch.clientX, touch.clientY, apply);
+      if (row.scrollWidth > row.clientWidth + 8) {
+        const rect = row.getBoundingClientRect();
+        if (touch.clientX > rect.right - 48) row.scrollLeft += 18;
+        if (touch.clientX < rect.left + 48) row.scrollLeft -= 18;
+      }
+      if (event.cancelable) event.preventDefault();
+    }
+    node.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => node.removeEventListener("touchmove", onTouchMove);
+  }, [apply]);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      onPointerMove={(event: PointerEvent<HTMLElement>) => previewAt(event.clientX, event.clientY, apply)}
+      onPointerDown={(event: PointerEvent<HTMLElement>) => previewAt(event.clientX, event.clientY, apply)}
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        if (touch) previewAt(touch.clientX, touch.clientY, apply);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const companies = useAppStore((state) => state.companies);
   const classes = useAppStore((state) => state.classes);
@@ -58,6 +128,11 @@ export default function HomePage() {
     });
     return [...rows, ...rows];
   }, [classes, companies]);
+
+  function showSport(name: string) {
+    const next = segmentGallery.find((item) => item.name === name);
+    if (next) setSport(next);
+  }
 
   return (
     <div className="min-h-screen">
@@ -77,20 +152,22 @@ export default function HomePage() {
           <h1 className="max-w-3xl font-display text-6xl leading-[0.9] md:text-8xl">
             A operação da academia com a marca dela no centro
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/85">{sport.line}</p>
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+          <p className="mt-5 min-h-14 max-w-xl text-lg text-white/85">{sport.line}</p>
+          <PassGroup apply={showSport} className="pass-preview mt-5 flex gap-2 overflow-x-auto pb-1">
             {segmentGallery.map((item) => (
               <button
                 key={item.name}
                 type="button"
+                data-preview={item.name}
                 className="sport-chip shrink-0"
                 aria-pressed={sport.name === item.name}
-                onClick={() => setSport(item)}
+                onPointerEnter={() => showSport(item.name)}
+                onFocus={() => showSport(item.name)}
               >
                 {item.name}
               </button>
             ))}
-          </div>
+          </PassGroup>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/cadastro" className={`${buttonClass} bg-primary text-primary-foreground`}>
               Criar empresa
@@ -117,18 +194,17 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-display text-5xl">Feito para o chão de treino</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Toque em um esporte no topo. A foto e o texto mudam com a modalidade.
+            Passe o mouse ou o dedo em um esporte. A foto e o texto do topo mudam com a modalidade.
           </p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <PassGroup apply={showSport} className="pass-preview mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {segmentGallery.map((item, index) => (
-              <button
+              <div
                 key={item.name}
-                type="button"
-                onClick={() => {
-                  setSport(item);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className={`photo-zoom relative overflow-hidden text-left ${index === 0 || index === 5 ? "sm:col-span-2 min-h-64" : "min-h-52"} ${index === 6 ? "sm:col-span-2 lg:col-span-4 min-h-56" : ""}`}
+                data-preview={item.name}
+                tabIndex={0}
+                onPointerEnter={() => showSport(item.name)}
+                onFocus={() => showSport(item.name)}
+                className={`photo-zoom relative overflow-hidden text-left ${index === 0 || index === 5 ? "sm:col-span-2 min-h-64" : "min-h-52"} ${index === 6 ? "sm:col-span-2 lg:col-span-4 min-h-56" : ""} ${sport.name === item.name ? "outline outline-2 outline-primary" : ""}`}
               >
                 <SportPhoto src={item.photo} alt={item.name} className="absolute inset-0" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -136,9 +212,9 @@ export default function HomePage() {
                   <h3 className="font-display text-3xl">{item.name}</h3>
                   <p className="text-sm text-white/80">{item.line}</p>
                 </div>
-              </button>
+              </div>
             ))}
-          </div>
+          </PassGroup>
         </section>
 
         <section className="border-y border-border bg-black">
@@ -148,22 +224,24 @@ export default function HomePage() {
             </div>
             <div>
               <h2 className="font-display text-5xl">O que a empresa opera daqui</h2>
-              <div className="mt-6 space-y-2">
+              <PassGroup apply={setModuleTitle} className="pass-preview mt-6 space-y-2">
                 {modules.map((item) => {
                   const active = item.title === activeModule.title;
                   return (
-                    <button
+                    <div
                       key={item.title}
-                      type="button"
-                      onClick={() => setModuleTitle(item.title)}
+                      data-preview={item.title}
+                      tabIndex={0}
+                      onPointerEnter={() => setModuleTitle(item.title)}
+                      onFocus={() => setModuleTitle(item.title)}
                       className={`block w-full border-l-2 py-3 pl-4 text-left ${active ? "border-primary bg-white/5" : "border-border"}`}
                     >
                       <h3 className="font-display text-2xl">{item.title}</h3>
                       {active ? <p className="mt-1 max-w-xl text-sm text-muted-foreground">{item.body}</p> : null}
-                    </button>
+                    </div>
                   );
                 })}
-              </div>
+              </PassGroup>
             </div>
           </div>
         </section>
@@ -171,7 +249,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-display text-5xl">Empresas de demonstração</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Escolha uma unidade. A prévia troca foto, cor e texto antes de abrir a página pública.
+            Passe o mouse ou o dedo em uma unidade. A prévia troca foto, cor e texto. O botão abre a página pública.
           </p>
           {activeCompany ? (
             <div className="mt-8 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
@@ -196,12 +274,14 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
-              <div className="grid gap-3">
+              <PassGroup apply={setCompanyId} className="pass-preview grid gap-3">
                 {companies.map((company) => (
-                  <button
+                  <div
                     key={company.id}
-                    type="button"
-                    onClick={() => setCompanyId(company.id)}
+                    data-preview={company.id}
+                    tabIndex={0}
+                    onPointerEnter={() => setCompanyId(company.id)}
+                    onFocus={() => setCompanyId(company.id)}
                     className={`flex items-center gap-3 border p-3 text-left ${company.id === activeCompany.id ? "border-primary" : "border-border"}`}
                   >
                     <span className="relative h-16 w-20 shrink-0 overflow-hidden">
@@ -213,9 +293,9 @@ export default function HomePage() {
                         {company.segment} em {company.city}
                       </span>
                     </span>
-                  </button>
+                  </div>
                 ))}
-              </div>
+              </PassGroup>
             </div>
           ) : null}
         </section>

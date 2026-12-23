@@ -210,6 +210,11 @@ details.faq-item summary::-webkit-details-marker {
   backdrop-filter: blur(14px);
 }
 
+.pass-preview {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
 .sport-chip {
   min-height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -275,6 +280,16 @@ details.faq-item summary::-webkit-details-marker {
   border-top: 1px solid #333333;
   background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(12px);
+}
+
+.canvas-col {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .canvas-col {
+    grid-column: span var(--span);
+  }
 }
 
 .clip-panel {
