@@ -1,5 +1,17 @@
 # Manual do app
 
+## Build nº 4 — 23/12/2026
+
+A página inicial muda de estado ao passar o mouse ou o dedo. O editor da página pública arrasta no computador e no celular, troca fotos e aceita uma seção montada do zero.
+
+### O que mudou
+
+- Na landing, esporte, módulo e empresa de demonstração mudam ao passar o mouse ou o dedo. O clique fica nos botões e nos links
+- O menu do celular fecha depois de abrir uma área da empresa
+- O editor arrasta o bloco pela faixa, no mouse e no toque, e também sobe ou desce o bloco
+- Foto principal, galeria da unidade, foto do bloco e foto do evento podem ser trocadas pela biblioteca, por um endereço ou por um arquivo
+- Além dos blocos prontos, a empresa pode criar uma seção livre com linhas, colunas, texto, foto, vídeo e botão, e ajustar tamanho, borda e cor
+
 ## Build nº 3 — 23/12/2026
 
 A interface deixa de ser só estática. A landing e as páginas públicas passam a responder ao clique e à rolagem.

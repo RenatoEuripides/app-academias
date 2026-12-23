@@ -11,6 +11,7 @@ Esta versão é somente frontend. Login, matrícula, pagamentos, disparos e mens
 - Abrir a página pública de cada empresa e fazer matrícula
 - Comprar ingresso de evento com lote, cupom e checkout na identidade visual da empresa
 - Operar CRM, clientes, financeiro, mensageria, disparos, colaboradores, página pública e treinos
+- Montar a página pública arrastando blocos, trocando fotos e criando seções livres com linhas e colunas
 
 ## Como rodar
 
