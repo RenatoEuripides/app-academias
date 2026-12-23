@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { BarList } from "@/components/bar-list";
 import { SportPhoto } from "@/components/sport-photo";
 import { money } from "@/lib/format";
+import { pipelineStages } from "@/lib/pipeline";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
 
@@ -42,7 +43,7 @@ export default function DashboardPage() {
     { label: "Despesas", value: money(gasto) },
     { label: "Saldo", value: money(recebido - gasto) },
     { label: "Ocupação", value: `${ocupacao}%` },
-    { label: "Leads abertos", value: String(leads.filter((item) => item.status !== "matriculado" && item.status !== "perdido").length) },
+    { label: "Leads abertos", value: String(leads.filter((item) => item.status !== "cliente" && item.status !== "perdido").length) },
     { label: "Professores", value: String(professores) },
     { label: "Suporte aberto", value: String(ticketsAbertos.length) },
     { label: "Eventos", value: String(events.length) },
@@ -90,9 +91,9 @@ export default function DashboardPage() {
           <h2 className="font-display text-3xl">Funil do CRM</h2>
           <div className="mt-4">
             <BarList
-              items={["novo", "contato", "negociacao", "matriculado", "ingresso", "perdido"].map((status) => ({
-                label: status,
-                value: leads.filter((lead) => lead.status === status).length,
+              items={pipelineStages.map((stage) => ({
+                label: stage.label,
+                value: stage.id === "cliente" ? students.length : leads.filter((lead) => lead.status === stage.id).length,
               }))}
             />
           </div>

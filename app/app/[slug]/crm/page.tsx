@@ -1,142 +1,125 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { toast } from "sonner";
-import { EmptyState } from "@/components/empty-state";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { BarList } from "@/components/bar-list";
+import { StatGrid } from "@/components/stat-grid";
+import { pipelineStages, stageLabel } from "@/lib/pipeline";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
-import type { Lead, LeadOrigin, LeadStatus } from "@/lib/types";
-
-const statuses: LeadStatus[] = ["novo", "contato", "negociacao", "matriculado", "ingresso", "perdido"];
+import type { LeadStatus } from "@/lib/types";
 
 export default function CrmPage() {
   const params = useParams<{ slug: string }>();
   const company = useCompany(params.slug);
   const leads = useCompanyItems(useAppStore((state) => state.leads), company?.id);
-  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
-  const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
-  const createLead = useAppStore((state) => state.createLead);
+  const students = useCompanyItems(useAppStore((state) => state.students), company?.id);
   const updateLead = useAppStore((state) => state.updateLead);
-  const convertLead = useAppStore((state) => state.convertLead);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<LeadStatus | "todos">("todos");
-  const [selectedId, setSelectedId] = useState("");
-  const [draft, setDraft] = useState({ name: "", email: "", phone: "", interest: "", origin: "matricula" as LeadOrigin });
+  const [stage, setStage] = useState<LeadStatus | "todos">("todos");
 
-  const visible = useMemo(
-    () =>
-      leads.filter((lead) => {
-        const text = `${lead.name} ${lead.email} ${lead.interest}`.toLowerCase();
-        return text.includes(query.toLowerCase()) && (statusFilter === "todos" || lead.status === statusFilter);
-      }),
-    [leads, query, statusFilter],
-  );
-  const selected = leads.find((lead) => lead.id === selectedId) ?? visible[0];
+  const funnel = useMemo(() => {
+    const studentEmails = new Set(students.map((student) => student.email.toLowerCase()));
+    const openLeads = leads.filter((lead) => lead.status !== "cliente" && !studentEmails.has(lead.email.toLowerCase()));
+    return pipelineStages.map((item) => ({
+      ...item,
+      people:
+        item.id === "cliente"
+          ? [
+              ...students.map((student) => ({ id: student.id, name: student.name, detail: student.modality, leadId: "" })),
+              ...leads
+                .filter((lead) => lead.status === "cliente" && !studentEmails.has(lead.email.toLowerCase()))
+                .map((lead) => ({ id: lead.id, name: lead.name, detail: lead.interest, leadId: lead.id })),
+            ]
+          : openLeads
+              .filter((lead) => lead.status === item.id)
+              .map((lead) => ({ id: lead.id, name: lead.name, detail: lead.interest, leadId: lead.id })),
+    }));
+  }, [leads, students]);
 
   if (!company) return null;
 
-  function save(patch: Partial<Lead>) {
-    if (!selected) return;
-    updateLead(selected.id, patch);
-  }
+  const total = funnel.reduce((sum, item) => sum + item.people.length, 0);
+  const clientes = funnel.find((item) => item.id === "cliente")?.people.length ?? 0;
+  const emVenda = total - clientes - (funnel.find((item) => item.id === "perdido")?.people.length ?? 0);
+  const conversao = total ? Math.round((clientes / total) * 100) : 0;
+  const visible = stage === "todos" ? funnel : funnel.filter((item) => item.id === stage);
 
   return (
     <div>
       <h1 className="font-display text-3xl">CRM</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Cadastre o lead, atualize o contato e transforme em aluno quando fechar.</p>
-
-      <form
-        className="mt-5 grid gap-2 border border-border p-4 md:grid-cols-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!draft.name || !draft.email) return;
-          createLead({ companyId: company.id, ...draft, notes: "", owner: "", nextStep: "Primeiro contato" });
-          setDraft({ name: "", email: "", phone: "", interest: "", origin: "matricula" });
-          toast.success("Lead cadastrado.");
-        }}
-      >
-        <Input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="Nome" />
-        <Input value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} placeholder="E-mail" />
-        <Input value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} placeholder="Telefone" />
-        <Input value={draft.interest} onChange={(event) => setDraft({ ...draft, interest: event.target.value })} placeholder="Interesse" />
-        <Button type="submit">Cadastrar lead</Button>
-      </form>
-
-      <div className="mt-4 flex flex-col gap-2 md:flex-row">
-        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar lead" />
-        <select className="h-8 border border-input bg-transparent px-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as LeadStatus | "todos")}>
-          <option value="todos" className="bg-black">Todos os status</option>
-          {statuses.map((status) => (
-            <option key={status} value={status} className="bg-black">{status}</option>
-          ))}
-        </select>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Painel do funil. O cadastro do cliente fica em Clientes. Aqui a equipe vê em que etapa cada pessoa está e avança a venda.
+      </p>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Pessoas no funil", value: String(total) },
+            { label: "Em venda", value: String(emVenda) },
+            { label: "Clientes", value: String(clientes) },
+            { label: "Conversão", value: `${conversao}%` },
+            { label: "Lead", value: String(funnel.find((item) => item.id === "lead")?.people.length ?? 0) },
+            { label: "Recebeu proposta", value: String(funnel.find((item) => item.id === "proposta")?.people.length ?? 0) },
+            { label: "Aguardando contrato", value: String(funnel.find((item) => item.id === "assinatura")?.people.length ?? 0) },
+            { label: "Aguardando pagamento", value: String(funnel.find((item) => item.id === "pagamento")?.people.length ?? 0) },
+          ]}
+        />
       </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="space-y-2">
-          {visible.length === 0 ? <EmptyState title="Nenhum lead neste filtro" body="Cadastre um lead ou limpe a busca." /> : null}
-          {visible.map((lead) => (
-            <button
-              key={lead.id}
-              type="button"
-              onClick={() => setSelectedId(lead.id)}
-              className={`w-full border p-3 text-left ${selected?.id === lead.id ? "border-primary" : "border-border"}`}
-            >
-              <p className="font-medium">{lead.name}</p>
-              <p className="text-sm text-muted-foreground">{lead.interest || "Sem interesse"}, {lead.status}</p>
-            </button>
-          ))}
+      <section className="mt-5 border border-border p-4">
+        <h2 className="font-display text-3xl">Etapas da venda</h2>
+        <div className="mt-4">
+          <BarList items={funnel.map((item) => ({ label: item.label, value: item.people.length }))} />
         </div>
-
-        {selected ? (
-          <div className="space-y-3 border border-border p-4">
-            <h2 className="font-display text-3xl">{selected.name}</h2>
-            <Input defaultValue={selected.name} key={`${selected.id}-name`} onBlur={(event) => save({ name: event.target.value })} />
-            <Input defaultValue={selected.email} key={`${selected.id}-email`} onBlur={(event) => save({ email: event.target.value })} />
-            <Input defaultValue={selected.phone} key={`${selected.id}-phone`} onBlur={(event) => save({ phone: event.target.value })} />
-            <Input defaultValue={selected.interest} key={`${selected.id}-interest`} onBlur={(event) => save({ interest: event.target.value })} />
-            <Input defaultValue={selected.owner ?? ""} key={`${selected.id}-owner`} placeholder="Responsável" onBlur={(event) => save({ owner: event.target.value })} />
-            <Input defaultValue={selected.nextStep ?? ""} key={`${selected.id}-next`} placeholder="Próximo passo" onBlur={(event) => save({ nextStep: event.target.value })} />
-            <select className="h-8 w-full border border-input bg-transparent px-2 text-sm" value={selected.status} onChange={(event) => save({ status: event.target.value as LeadStatus })}>
-              {statuses.map((status) => (
-                <option key={status} value={status} className="bg-black">{status}</option>
-              ))}
-            </select>
-            <Textarea defaultValue={selected.notes ?? ""} key={`${selected.id}-notes`} placeholder="Anotações do atendimento" onBlur={(event) => save({ notes: event.target.value })} />
-            <div className="grid gap-2 md:grid-cols-2">
-              <select id="crm-plan" className="h-8 border border-input bg-transparent px-2 text-sm" defaultValue={plans[0]?.id}>
-                {plans.map((plan) => (
-                  <option key={plan.id} value={plan.id} className="bg-black">{plan.name}</option>
-                ))}
-              </select>
-              <select id="crm-class" className="h-8 border border-input bg-transparent px-2 text-sm" defaultValue={classes[0]?.id}>
-                {classes.map((item) => (
-                  <option key={item.id} value={item.id} className="bg-black">{item.name}</option>
-                ))}
-              </select>
-            </div>
-            <Button
-              type="button"
-              onClick={() => {
-                const planId = (document.getElementById("crm-plan") as HTMLSelectElement | null)?.value ?? plans[0]?.id;
-                const classId = (document.getElementById("crm-class") as HTMLSelectElement | null)?.value ?? classes[0]?.id;
-                if (!planId || !classId) {
-                  toast.error("Cadastre um plano e uma turma antes de matricular.");
-                  return;
-                }
-                convertLead(selected.id, { planId, classId, modality: selected.interest || company.modalities[0] || "Treino" });
-                toast.success("Lead matriculado. O aluno já aparece em Clientes.");
-              }}
-            >
-              Matricular este lead
-            </Button>
-          </div>
-        ) : null}
+      </section>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" className={`border px-3 py-2 text-sm ${stage === "todos" ? "border-primary" : "border-border"}`} onClick={() => setStage("todos")}>
+          Todas
+        </button>
+        {pipelineStages.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`border px-3 py-2 text-sm ${stage === item.id ? "border-primary" : "border-border"}`}
+            onClick={() => setStage(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
+      <div className="mt-4 grid gap-3 xl:grid-cols-3">
+        {visible.map((column) => (
+          <section key={column.id} className="border border-border p-3">
+            <h2 className="font-display text-2xl">{column.label}</h2>
+            <p className="text-sm text-muted-foreground">{column.people.length} pessoas</p>
+            <div className="mt-3 space-y-2">
+              {column.people.map((person) => (
+                <article key={person.id} className="border border-border p-3">
+                  <p className="font-medium">{person.name}</p>
+                  <p className="text-sm text-muted-foreground">{person.detail || "Sem interesse informado"}</p>
+                  {person.leadId ? (
+                    <select
+                      className="mt-2 h-8 w-full border border-input bg-transparent px-2 text-sm"
+                      value={column.id}
+                      onChange={(event) => updateLead(person.leadId, { status: event.target.value as LeadStatus })}
+                    >
+                      {pipelineStages.map((item) => (
+                        <option key={item.id} value={item.id} className="bg-black">{item.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Link href={`/app/${company.slug}/clientes`} className="mt-2 inline-block text-sm text-primary">
+                      Abrir cadastro
+                    </Link>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Etapa atual de cada contato: {pipelineStages.map((item) => stageLabel(item.id)).join(", ")}.
+      </p>
     </div>
   );
 }

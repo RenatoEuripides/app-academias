@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { BarList } from "@/components/bar-list";
 import { EmptyState } from "@/components/empty-state";
+import { StatGrid } from "@/components/stat-grid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,8 +23,13 @@ export default function ClientesPage() {
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
   const coaches = useCompanyItems(useAppStore((state) => state.users), company?.id).filter((user) => user.role === "professor");
   const charges = useCompanyItems(useAppStore((state) => state.charges), company?.id);
+  const leads = useCompanyItems(useAppStore((state) => state.leads), company?.id);
   const createStudent = useAppStore((state) => state.createStudent);
   const updateStudent = useAppStore((state) => state.updateStudent);
+  const createLead = useAppStore((state) => state.createLead);
+  const updateLead = useAppStore((state) => state.updateLead);
+  const [leadDraft, setLeadDraft] = useState({ name: "", email: "", phone: "", interest: "" });
+  const [leadId, setLeadId] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Student["status"] | "todos">("todos");
   const [selectedId, setSelectedId] = useState("");
@@ -48,7 +55,25 @@ export default function ClientesPage() {
   return (
     <div>
       <h1 className="font-display text-3xl">Clientes</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Edite cadastro, plano, turma, professor e situação do aluno.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Cadastro e edição do cliente. O funil de venda fica no CRM.</p>
+      <div className="mt-5">
+        <StatGrid
+          items={[
+            { label: "Clientes", value: String(students.length) },
+            { label: "Ativos", value: String(students.filter((student) => student.status === "ativo").length) },
+            { label: "Inadimplentes", value: String(students.filter((student) => student.status === "inadimplente").length) },
+            { label: "Trancados", value: String(students.filter((student) => student.status === "trancado").length) },
+            { label: "Contrato pendente", value: String(students.filter((student) => !student.contractSigned).length) },
+            { label: "Contatos no funil", value: String(leads.filter((lead) => lead.status !== "cliente").length) },
+          ]}
+        />
+      </div>
+      <section className="mt-5 border border-border p-4">
+        <h2 className="font-display text-3xl">Clientes por plano</h2>
+        <div className="mt-4">
+          <BarList items={plans.map((plan) => ({ label: plan.name, value: students.filter((student) => student.planId === plan.id).length }))} />
+        </div>
+      </section>
 
       <form
         className="mt-5 grid gap-2 border border-border p-4 md:grid-cols-5"
@@ -80,6 +105,42 @@ export default function ClientesPage() {
         <Input value={draft.document} onChange={(event) => setDraft({ ...draft, document: event.target.value })} placeholder="Documento" />
         <Button type="submit">Cadastrar aluno</Button>
       </form>
+
+      <form
+        className="mt-4 grid gap-2 border border-border p-4 md:grid-cols-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!leadDraft.name || !leadDraft.email) return;
+          createLead({ companyId: company.id, ...leadDraft, origin: "matricula", notes: "", owner: "", nextStep: "Primeiro contato" });
+          setLeadDraft({ name: "", email: "", phone: "", interest: "" });
+          toast.success("Contato cadastrado. Ele entra no CRM como Lead.");
+        }}
+      >
+        <Input value={leadDraft.name} onChange={(event) => setLeadDraft({ ...leadDraft, name: event.target.value })} placeholder="Nome do contato" />
+        <Input value={leadDraft.email} onChange={(event) => setLeadDraft({ ...leadDraft, email: event.target.value })} placeholder="E-mail" />
+        <Input value={leadDraft.phone} onChange={(event) => setLeadDraft({ ...leadDraft, phone: event.target.value })} placeholder="Telefone" />
+        <Input value={leadDraft.interest} onChange={(event) => setLeadDraft({ ...leadDraft, interest: event.target.value })} placeholder="Interesse" />
+        <Button type="submit" variant="outline">Cadastrar contato</Button>
+      </form>
+      <div className="mt-4 grid gap-3 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="space-y-2">
+          {leads.filter((lead) => lead.status !== "cliente").map((lead) => (
+            <button key={lead.id} type="button" onClick={() => setLeadId(lead.id)} className={`w-full border p-3 text-left ${leadId === lead.id ? "border-primary" : "border-border"}`}>
+              <p className="font-medium">{lead.name}</p>
+              <p className="text-sm text-muted-foreground">{lead.email}</p>
+            </button>
+          ))}
+        </div>
+        {leads.find((lead) => lead.id === leadId) ? (
+          <div className="space-y-2 border border-border p-4">
+            <p className="font-display text-2xl">Cadastro do contato</p>
+            <Input defaultValue={leads.find((lead) => lead.id === leadId)?.name} key={`${leadId}-name`} onBlur={(event) => updateLead(leadId, { name: event.target.value })} />
+            <Input defaultValue={leads.find((lead) => lead.id === leadId)?.email} key={`${leadId}-email`} onBlur={(event) => updateLead(leadId, { email: event.target.value })} />
+            <Input defaultValue={leads.find((lead) => lead.id === leadId)?.phone} key={`${leadId}-phone`} onBlur={(event) => updateLead(leadId, { phone: event.target.value })} />
+            <Input defaultValue={leads.find((lead) => lead.id === leadId)?.interest} key={`${leadId}-interest`} onBlur={(event) => updateLead(leadId, { interest: event.target.value })} />
+          </div>
+        ) : null}
+      </div>
 
       <div className="mt-4 flex flex-col gap-2 md:flex-row">
         <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar aluno" />

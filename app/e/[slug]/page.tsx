@@ -11,7 +11,7 @@ import { useAppStore, useCompany } from "@/lib/store";
 export default function PublicCompanyPage() {
   const params = useParams<{ slug: string }>();
   const company = useCompany(params.slug);
-  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
+  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id).filter((plan) => plan.active !== false);
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
   const events = useCompanyItems(useAppStore((state) => state.events), company?.id);
 

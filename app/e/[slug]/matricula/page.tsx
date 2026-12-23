@@ -19,7 +19,7 @@ export default function MatriculaPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const company = useCompany(params.slug);
-  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
+  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id).filter((plan) => plan.active !== false);
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
   const enrollStudent = useAppStore((state) => state.enrollStudent);
   const login = useAppStore((state) => state.login);
