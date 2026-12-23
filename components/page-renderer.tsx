@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { SportPhoto } from "@/components/sport-photo";
 import { money } from "@/lib/format";
+import { photos } from "@/lib/photos";
 import type { ClassGroup, Company, PageBlock, Plan, SportEvent } from "@/lib/types";
 
 export function PageRenderer({
@@ -17,40 +19,45 @@ export function PageRenderer({
   classes: ClassGroup[];
   event?: SportEvent;
 }) {
+  const heroPhoto = event?.photo ?? company.photo ?? photos.hero;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {blocks.map((block) => (
-        <section key={block.id} className="clip-panel border border-border bg-card/80 p-6 md:p-8">
+        <section key={block.id}>
           {block.type === "hero" ? (
-            <div className="grid gap-6 md:grid-cols-[1.3fr_0.7fr] md:items-end">
-              <div>
-                <p className="text-sm text-primary">{company.segment} · {company.city}</p>
-                <h1 className="mt-3 max-w-3xl font-display text-4xl leading-none md:text-6xl">{block.title}</h1>
-                <p className="mt-4 max-w-xl text-muted-foreground">{block.body}</p>
-              </div>
-              <div className="border border-primary/40 bg-black p-4">
-                <p className="font-display text-5xl text-primary">{company.logoText}</p>
-                <p className="mt-3 text-sm">{company.bannerLabel}</p>
+            <div className="relative min-h-[420px] overflow-hidden">
+              <SportPhoto src={heroPhoto} alt={block.title} className="absolute inset-0" />
+              <div className="hero-scrim absolute inset-0 opacity-90" />
+              <div className="relative flex min-h-[420px] flex-col justify-end p-6 md:p-10">
+                <p className="text-sm" style={{ color: company.primary }}>
+                  {company.segment} em {company.city}
+                </p>
+                <h1 className="mt-2 max-w-3xl font-display text-5xl leading-none md:text-7xl">{block.title}</h1>
+                <p className="mt-4 max-w-xl text-white/85">{block.body}</p>
+                <p className="mt-4 text-sm text-white/70">{company.bannerLabel}</p>
               </div>
             </div>
           ) : null}
 
           {block.type === "banner" ? (
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <h2 className="font-display text-2xl">{block.title}</h2>
-              <p className="text-muted-foreground">{block.body}</p>
+            <div className="flex flex-col gap-2 border-y border-border py-5 md:flex-row md:items-center md:justify-between">
+              <h2 className="font-display text-3xl">{block.title}</h2>
+              <p className="max-w-xl text-muted-foreground">{block.body}</p>
             </div>
           ) : null}
 
           {block.type === "modalidades" ? (
             <div>
-              <h2 className="font-display text-2xl">{block.title}</h2>
+              <h2 className="font-display text-4xl">{block.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {company.modalities.map((item) => (
-                  <span key={item} className="border border-primary/50 px-3 py-1 text-sm text-primary">
-                    {item}
-                  </span>
+                  <div key={item} className="border border-border bg-card px-4 py-5">
+                    <p className="font-display text-2xl" style={{ color: company.primary }}>
+                      {item}
+                    </p>
+                  </div>
                 ))}
               </div>
             </div>
@@ -58,11 +65,15 @@ export function PageRenderer({
 
           {block.type === "horarios" ? (
             <div>
-              <h2 className="font-display text-2xl">{block.title}</h2>
-              <div className="mt-4 divide-y divide-border">
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{company.hours}</p>
+              <div className="mt-4 divide-y divide-border border-y border-border">
                 {classes.map((item) => (
                   <div key={item.id} className="flex flex-col gap-1 py-3 md:flex-row md:justify-between">
-                    <span>{item.name}</span>
+                    <span>
+                      {item.name}
+                      <span className="ml-2 text-sm text-muted-foreground">{item.modality}</span>
+                    </span>
                     <span className="text-muted-foreground">{item.schedule}</span>
                   </div>
                 ))}
@@ -72,35 +83,84 @@ export function PageRenderer({
 
           {block.type === "planos" ? (
             <div>
-              <h2 className="font-display text-2xl">{block.title}</h2>
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {plans.map((plan) => (
-                  <div key={plan.id} className="border border-border p-4">
-                    <p className="font-display text-xl">{plan.name}</p>
-                    <p className="mt-1 text-primary">{money(plan.price)}</p>
+                  <div key={plan.id} className="border border-border bg-card p-5">
+                    <p className="font-display text-3xl">{plan.name}</p>
+                    <p className="mt-1 text-lg" style={{ color: company.primary }}>
+                      {money(plan.price)}
+                    </p>
                     <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>
+                    <p className="mt-2 text-sm">
+                      {plan.fidelityMonths > 0 ? `Fidelidade de ${plan.fidelityMonths} meses` : "Sem fidelidade"}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
           ) : null}
 
-          {block.type === "depoimentos" || block.type === "galeria" || block.type === "faq" ? (
+          {block.type === "depoimentos" ? (
             <div>
-              <h2 className="font-display text-2xl">{block.title}</h2>
-              <p className="mt-2 text-muted-foreground">{block.body}</p>
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                {(company.testimonials ?? []).map((item) => (
+                  <blockquote key={item.name} className="border border-border bg-card p-5">
+                    <p>{item.text}</p>
+                    <footer className="mt-3 text-sm text-muted-foreground">
+                      {item.name}, {item.role}
+                    </footer>
+                  </blockquote>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {block.type === "galeria" ? (
+            <div>
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {(company.gallery ?? [company.photo]).slice(0, 4).map((src, index, list) => (
+                  <div
+                    key={`${src}-${index}`}
+                    className={`overflow-hidden ${list.length === 3 && index === 0 ? "col-span-2 min-h-56" : "min-h-40 md:min-h-52"}`}
+                  >
+                    <SportPhoto src={src} alt={`${company.name}, foto ${index + 1}`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {block.type === "faq" ? (
+            <div>
+              <h2 className="font-display text-4xl">{block.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{block.body}</p>
+              <div className="mt-4 divide-y divide-border border-y border-border">
+                {(company.faqs ?? []).map((item) => (
+                  <details key={item.question} className="faq-item py-1">
+                    <summary className="cursor-pointer font-medium">{item.question}</summary>
+                    <p className="mt-2 text-sm text-muted-foreground">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           ) : null}
 
           {block.type === "cta" ? (
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-4 border border-border bg-card p-6 md:flex-row md:items-center md:justify-between">
               <div>
-                <h2 className="font-display text-2xl">{block.title}</h2>
+                <h2 className="font-display text-4xl">{block.title}</h2>
                 <p className="mt-2 text-muted-foreground">{block.body}</p>
               </div>
               <Link
                 href={event ? `/e/${company.slug}/eventos/${event.slug}` : `/e/${company.slug}/matricula`}
-                className="inline-flex h-10 items-center bg-primary px-4 font-medium text-primary-foreground"
+                className="inline-flex h-11 items-center px-5 font-semibold text-black"
+                style={{ background: company.primary }}
               >
                 {event ? "Garantir ingresso" : "Fazer matrícula"}
               </Link>

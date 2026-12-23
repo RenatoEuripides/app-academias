@@ -24,7 +24,7 @@ export default function CrmPage() {
           <div key={lead.id} className="grid gap-3 border border-border p-4 md:grid-cols-[1fr_180px] md:items-center">
             <div>
               <p className="font-medium">{lead.name}</p>
-              <p className="text-sm text-muted-foreground">{lead.email} · {lead.origin} · {lead.interest}</p>
+              <p className="text-sm text-muted-foreground">{lead.email}, {lead.origin}, {lead.interest}</p>
             </div>
             <select
               className="h-8 border border-input bg-transparent px-2 text-sm"

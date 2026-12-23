@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckoutPanel } from "@/components/checkout-panel";
 import { CompanyTheme } from "@/components/company-theme";
+import { SportPhoto } from "@/components/sport-photo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,12 +46,20 @@ export default function MatriculaPage() {
 
   return (
     <CompanyTheme company={company}>
-      <div className="mx-auto grid min-h-screen max-w-5xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <Link href={`/e/${company.slug}`} className="text-sm text-primary">Voltar para {company.name}</Link>
-          <h1 className="mt-3 font-display text-4xl">Matrícula</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Etapa {step} de 3. O cadastro entra no CRM e no financeiro desta empresa.</p>
-          <div className="mt-5 space-y-3 border border-border bg-card p-5">
+      <div className="min-h-screen">
+        <div className="relative h-64 overflow-hidden">
+          <SportPhoto src={company.photo} alt={company.name} className="photo-face absolute inset-0" />
+          <div className="absolute inset-0 bg-black/40" />
+          <div className="relative mx-auto flex h-full max-w-5xl flex-col justify-end px-4 pb-5">
+            <Link href={`/e/${company.slug}`} className="inline-flex min-h-11 items-center text-sm" style={{ color: company.primary }}>
+              Voltar para {company.name}
+            </Link>
+            <h1 className="mt-2 font-display text-5xl">Matrícula</h1>
+            <p className="text-sm text-white">Etapa {step} de 3. O cadastro entra no CRM e no financeiro desta empresa.</p>
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-3 border border-border bg-card p-5">
             {step === 1 ? (
               <>
                 <Label>Nome completo</Label>
@@ -78,14 +87,14 @@ export default function MatriculaPage() {
                 <select className="h-8 w-full border border-input bg-transparent px-2 text-sm" value={form.classId} onChange={(event) => update("classId", event.target.value)}>
                   <option value="" className="bg-black">Selecione</option>
                   {classes.map((item) => (
-                    <option key={item.id} value={item.id} className="bg-black">{item.name} · {item.schedule}</option>
+                    <option key={item.id} value={item.id} className="bg-black">{item.name}, {item.schedule}</option>
                   ))}
                 </select>
                 <Label>Plano</Label>
                 <select className="h-8 w-full border border-input bg-transparent px-2 text-sm" value={form.planId} onChange={(event) => update("planId", event.target.value)}>
                   <option value="" className="bg-black">Selecione</option>
                   {plans.map((item) => (
-                    <option key={item.id} value={item.id} className="bg-black">{item.name} · {money(item.price)}</option>
+                    <option key={item.id} value={item.id} className="bg-black">{item.name}, {money(item.price)}</option>
                   ))}
                 </select>
                 <label className="flex items-center gap-2 text-sm">
@@ -110,28 +119,30 @@ export default function MatriculaPage() {
               {step < 3 ? <Button type="button" onClick={() => setStep(step + 1)}>Continuar</Button> : null}
             </div>
           </div>
+          {step === 3 ? (
+            <CheckoutPanel
+              company={company}
+              amount={plan?.price ?? 0}
+              title="Primeira mensalidade"
+              onConfirm={(method) => {
+                if (!form.contract || !form.name || !form.email || !form.planId || !form.classId) {
+                  toast.error("Complete os dados, a turma, o plano e o contrato.");
+                  return;
+                }
+                enrollStudent({ ...form, companyId: company.id, method });
+                login(form.email);
+                toast.success("Matrícula confirmada.");
+                router.push(`/aluno/${company.slug}`);
+              }}
+            />
+          ) : (
+            <div className="border border-border p-5 text-sm text-muted-foreground">
+              <p className="font-display text-3xl text-foreground">{company.name}</p>
+              <p className="mt-2">{company.about}</p>
+              <p className="mt-3">O pagamento aparece na última etapa, com a identidade visual desta empresa.</p>
+            </div>
+          )}
         </div>
-        {step === 3 ? (
-          <CheckoutPanel
-            company={company}
-            amount={plan?.price ?? 0}
-            title="Primeira mensalidade"
-            onConfirm={(method) => {
-              if (!form.contract || !form.name || !form.email || !form.planId || !form.classId) {
-                toast.error("Complete os dados, a turma, o plano e o contrato.");
-                return;
-              }
-              enrollStudent({ ...form, companyId: company.id, method });
-              login(form.email);
-              toast.success("Matrícula confirmada.");
-              router.push(`/aluno/${company.slug}`);
-            }}
-          />
-        ) : (
-          <div className="border border-border p-5 text-sm text-muted-foreground">
-            O pagamento aparece na última etapa, com a identidade visual de {company.name}.
-          </div>
-        )}
       </div>
     </CompanyTheme>
   );

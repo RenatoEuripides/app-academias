@@ -37,6 +37,17 @@ export type PageBlock = {
   body: string;
 };
 
+export type Testimonial = {
+  name: string;
+  role: string;
+  text: string;
+};
+
+export type FaqItem = {
+  question: string;
+  answer: string;
+};
+
 export type Company = {
   id: string;
   slug: string;
@@ -44,12 +55,20 @@ export type Company = {
   segment: string;
   city: string;
   tagline: string;
+  about: string;
+  address: string;
+  phone: string;
+  hours: string;
   logoText: string;
   primary: string;
   secondary: string;
   bannerLabel: string;
+  photo: string;
+  gallery: string[];
   gateway: Gateway;
   modalities: string[];
+  testimonials: Testimonial[];
+  faqs: FaqItem[];
   page: PageBlock[];
 };
 
@@ -163,6 +182,7 @@ export type SportEvent = {
   date: string;
   place: string;
   summary: string;
+  photo: string;
   page: PageBlock[];
   lots: TicketLot[];
   coupons: Coupon[];

@@ -26,12 +26,12 @@ export default function ClientesPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="font-display text-xl">{student.name}</h2>
-                  <p className="text-sm text-muted-foreground">{student.email} · {student.phone}</p>
+                  <p className="text-sm text-muted-foreground">{student.email}, {student.phone}</p>
                 </div>
                 <span className="text-sm text-primary">{student.status}</span>
               </div>
               <p className="mt-3 text-sm">
-                {student.modality} · {group?.name} · {plan?.name} {plan ? money(plan.price) : ""} · contrato {student.contractSigned ? "assinado" : "pendente"}
+                {student.modality}, {group?.name}, {plan?.name} {plan ? money(plan.price) : ""}. Contrato {student.contractSigned ? "assinado" : "pendente"}.
               </p>
             </article>
           );

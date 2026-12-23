@@ -1,3 +1,4 @@
+import { photos } from "@/lib/photos";
 import type { AppState, PageBlock } from "@/lib/types";
 
 function eventBlocks(prefix: string, hero: string, body: string): PageBlock[] {
@@ -8,6 +9,12 @@ function eventBlocks(prefix: string, hero: string, body: string): PageBlock[] {
       type: "banner",
       title: "Inscrições abertas",
       body: "Escolha o lote, aplique o cupom e confirme o ingresso nesta página.",
+    },
+    {
+      id: `${prefix}-gal`,
+      type: "galeria",
+      title: "O clima da prova",
+      body: "Arquibancada, aquecimento e o chão da competição.",
     },
     {
       id: `${prefix}-faq`,
@@ -58,6 +65,18 @@ function blocks(prefix: string, hero: string, body: string): PageBlock[] {
       body: "Alunos contam como a rotina mudou depois da primeira aula.",
     },
     {
+      id: `${prefix}-gal`,
+      type: "galeria",
+      title: "O espaço",
+      body: "Fotos da unidade.",
+    },
+    {
+      id: `${prefix}-faq`,
+      type: "faq",
+      title: "Perguntas frequentes",
+      body: "O que costuma aparecer antes da matrícula.",
+    },
+    {
       id: `${prefix}-cta`,
       type: "cta",
       title: "Comece esta semana",
@@ -76,12 +95,28 @@ export const seedState: AppState = {
       segment: "Crossfit",
       city: "São Paulo",
       tagline: "Força, técnica e comunidade no box.",
+      about:
+        "Box na Vila Madalena com coaches no chão, WOD diário e turmas de LPO. A recepção acompanha a primeira aula e a grade muda conforme a ocupação.",
+      address: "Rua Harmonia, 412, Vila Madalena, São Paulo",
+      phone: "(11) 98800-1200",
+      hours: "Segunda a sexta, 6h às 22h. Sábado, 8h às 14h.",
       logoText: "FC",
       primary: "#78FF00",
       secondary: "#111111",
       bannerLabel: "WOD da semana liberado",
+      photo: photos.crossfit,
+      gallery: [photos.crossfit, photos.hero, photos.treino, photos.academia],
       gateway: "asaas",
       modalities: ["Crossfit", "LPO", "Condicionamento"],
+      testimonials: [
+        { name: "Marina Souza", role: "Aluna do WOD 06h", text: "Cheguei sem saber fazer um clean. Em três meses o coach já corrigia a barra sem eu pedir." },
+        { name: "Pedro Lima", role: "Turma de LPO", text: "A grade da noite cabe depois do trabalho. O box não some quando a aula acaba." },
+      ],
+      faqs: [
+        { question: "Posso fazer aula experimental?", answer: "Sim. A recepção reserva o WOD das 19h ou o horário da manhã, conforme a vaga." },
+        { question: "Preciso levar equipamento?", answer: "O box empresta barra, anilha e corda na primeira semana. Depois, a maioria treina com o próprio material." },
+        { question: "Como funciona a fidelidade?", answer: "O plano trimestral tem valor menor e fidelidade de 3 meses. O mensal livre pode ser cancelado no ciclo seguinte." },
+      ],
       page: blocks(
         "forja",
         "O box que segura o seu ritmo",
@@ -95,12 +130,28 @@ export const seedState: AppState = {
       segment: "Natação",
       city: "Santos",
       tagline: "Da iniciação ao alto rendimento na água.",
+      about:
+        "Piscina coberta em Santos, com turmas infantis por nível, natação adulto e hidroginástica. Os professores acompanham a evolução de cada raia.",
+      address: "Av. Ana Costa, 980, Gonzaga, Santos",
+      phone: "(13) 98800-3400",
+      hours: "Segunda a sábado, 6h às 21h.",
       logoText: "MA",
       primary: "#3DDCFF",
       secondary: "#06202A",
       bannerLabel: "Turmas infantis com vagas",
+      photo: photos.natacao,
+      gallery: [photos.natacao, photos.natacaoPool, photos.natacaoLanes],
       gateway: "stripe",
       modalities: ["Natação infantil", "Natação adulto", "Hidroginástica"],
+      testimonials: [
+        { name: "Theo Lima", role: "Natação infantil", text: "Meu filho saiu do medo da água para nadar a raia inteira. A professora chama cada criança pelo nome." },
+        { name: "Bianca Alves", role: "Turma adulta", text: "A aula das 20h é o único horário que cabe na minha rotina. A piscina está sempre aquecida." },
+      ],
+      faqs: [
+        { question: "A criança precisa saber nadar?", answer: "Não. As turmas infantis começam na adaptação e sobem de nível quando o professor libera." },
+        { question: "Tem vestiário e armário?", answer: "Sim. Toalha e touca ficam por conta do aluno. A escola empresta prancha e pull buoy." },
+        { question: "O plano família cobre dois alunos?", answer: "O anual família vale para até dois alunos da mesma casa, com fidelidade de 12 meses." },
+      ],
       page: blocks(
         "mare",
         "A água como método",
@@ -114,12 +165,28 @@ export const seedState: AppState = {
       segment: "Artes marciais",
       city: "Curitiba",
       tagline: "Disciplina, graduação e combate com método.",
+      about:
+        "Dojo em Curitiba com jiu-jitsu, muay thai e judô infantil. A graduação é acompanhada e o exame de faixa tem data marcada no calendário.",
+      address: "Rua XV de Novembro, 1500, Centro, Curitiba",
+      phone: "(41) 98800-5600",
+      hours: "Segunda a sexta, 7h às 22h. Sábado, 9h às 13h.",
       logoText: "DK",
       primary: "#FF4D2E",
       secondary: "#1A0B08",
       bannerLabel: "Exame de faixa em janeiro",
+      photo: photos.dojo,
+      gallery: [photos.dojo, photos.dojoKick, photos.dojoJudo],
       gateway: "asaas",
       modalities: ["Jiu-jitsu", "Muay thai", "Judô infantil"],
+      testimonials: [
+        { name: "Diego Farias", role: "Jiu-jitsu iniciante", text: "A primeira aula foi queda e postura. Ninguém me jogou no rola pesado no primeiro dia." },
+        { name: "Aline Rocha", role: "Professora", text: "As turmas kids treinam técnica antes de competir. Os pais acompanham a graduação pelo mesmo cadastro." },
+      ],
+      faqs: [
+        { question: "Preciso comprar kimono na matrícula?", answer: "A primeira semana pode ser feita com roupa de treino. O dojo indica o kimono depois da aula experimental." },
+        { question: "Criança pode treinar jiu-jitsu?", answer: "O judô infantil e o jiu-jitsu kids têm turmas próprias, com professor dedicado." },
+        { question: "Como funciona o exame de faixa?", answer: "O professor indica quem está pronto. A taxa do exame entra no financeiro do dojo." },
+      ],
       page: blocks(
         "dojo",
         "O tatame começa na postura",
@@ -153,10 +220,13 @@ export const seedState: AppState = {
   classes: [
     { id: "cl-forja-1", companyId: "emp-forja", name: "WOD 06h", modality: "Crossfit", schedule: "Seg a sex, 06:00", coachId: "u-forja-prof", capacity: 16 },
     { id: "cl-forja-2", companyId: "emp-forja", name: "LPO 19h", modality: "LPO", schedule: "Ter e qui, 19:00", coachId: "u-forja-prof", capacity: 12 },
+    { id: "cl-forja-3", companyId: "emp-forja", name: "WOD 19h", modality: "Crossfit", schedule: "Seg a sex, 19:00", coachId: "u-forja-prof", capacity: 18 },
     { id: "cl-mare-1", companyId: "emp-mare", name: "Infantil nível 2", modality: "Natação infantil", schedule: "Seg e qua, 15:00", coachId: "u-mare-prof", capacity: 8 },
     { id: "cl-mare-2", companyId: "emp-mare", name: "Adulto noite", modality: "Natação adulto", schedule: "Ter e qui, 20:00", coachId: "u-mare-prof", capacity: 10 },
+    { id: "cl-mare-3", companyId: "emp-mare", name: "Hidroginástica", modality: "Hidroginástica", schedule: "Seg, qua e sex, 08:00", coachId: "u-mare-prof", capacity: 12 },
     { id: "cl-dojo-1", companyId: "emp-dojo", name: "Jiu-jitsu iniciante", modality: "Jiu-jitsu", schedule: "Seg, qua e sex, 19:30", coachId: "u-dojo-prof", capacity: 20 },
     { id: "cl-dojo-2", companyId: "emp-dojo", name: "Muay thai", modality: "Muay thai", schedule: "Ter e qui, 18:00", coachId: "u-dojo-prof", capacity: 18 },
+    { id: "cl-dojo-3", companyId: "emp-dojo", name: "Judô kids", modality: "Judô infantil", schedule: "Seg e qua, 17:00", coachId: "u-dojo-prof", capacity: 14 },
   ],
   students: [
     { id: "al-marina", companyId: "emp-forja", name: "Marina Souza", email: "hannah.h@example.com", phone: "11988880001", document: "123.456.789-00", birthDate: "1996-04-12", modality: "Crossfit", classId: "cl-forja-1", planId: "pl-forja-tri", contractSigned: true, status: "ativo" },
@@ -234,6 +304,7 @@ export const seedState: AppState = {
       date: "17/01/2027",
       place: "Box Forja, São Paulo",
       summary: "Competição interna com baterias por nível e premiação para o pódio.",
+      photo: photos.evento,
       page: eventBlocks("ev-forja", "Open Forja", "Um dia de prova, torcida e comunidade."),
       lots: [
         { id: "lt-forja-1", name: "Lote promocional", price: 90, quantity: 40, sold: 28 },
@@ -250,6 +321,7 @@ export const seedState: AppState = {
       date: "24/01/2027",
       place: "Piscina Maré Azul, Santos",
       summary: "Travessia recreativa e provas infantis com arquibancada para famílias.",
+      photo: photos.natacaoPool,
       page: eventBlocks("ev-mare", "Festival Maré", "Um domingo inteiro dedicado à água."),
       lots: [
         { id: "lt-mare-1", name: "Atleta", price: 70, quantity: 80, sold: 21 },
@@ -265,6 +337,7 @@ export const seedState: AppState = {
       date: "31/01/2027",
       place: "Dojo Kurogane, Curitiba",
       summary: "Chaves de jiu-jitsu e muay thai com pesagem na véspera.",
+      photo: photos.dojo,
       page: eventBlocks("ev-dojo", "Copa Kurogane", "Inscrição por categoria e lote."),
       lots: [
         { id: "lt-dojo-1", name: "Atleta", price: 110, quantity: 64, sold: 19 },

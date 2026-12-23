@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { seedState } from "@/lib/mock/seed";
 import { slugify, todayLabel, uid } from "@/lib/format";
+import { photoForSegment, photos } from "@/lib/photos";
 import type {
   AppState,
   Campaign,
@@ -68,7 +69,7 @@ type Store = AppState & {
   sendCampaign: (campaignId: string) => void;
   createCampaign: (input: Omit<Campaign, "id" | "status">) => void;
   addCollaborator: (input: Omit<UserAccount, "id">) => void;
-  createEvent: (input: Omit<SportEvent, "id" | "page" | "lots" | "coupons"> & { lots: SportEvent["lots"]; coupons: SportEvent["coupons"] }) => void;
+  createEvent: (input: Omit<SportEvent, "id" | "page" | "lots" | "coupons" | "photo"> & { lots: SportEvent["lots"]; coupons: SportEvent["coupons"] }) => void;
   addWorkout: (input: Omit<Workout, "id">) => void;
   replyThread: (threadId: string, text: string) => void;
 };
@@ -97,6 +98,7 @@ export const useAppStore = create<Store>()(
         const slug = get().companies.some((company) => company.slug === slugBase)
           ? `${slugBase}-${id.slice(-4)}`
           : slugBase;
+        const photo = photoForSegment(input.segment);
         const company: Company = {
           id,
           slug,
@@ -104,12 +106,25 @@ export const useAppStore = create<Store>()(
           segment: input.segment,
           city: input.city,
           tagline: `${input.segment} em ${input.city}`,
+          about: `${input.name} atende ${input.segment.toLowerCase()} em ${input.city}. A página pública, a matrícula e o checkout usam a identidade desta empresa.`,
+          address: input.city,
+          phone: "",
+          hours: "Consulte a grade da unidade.",
           logoText: input.logoText.slice(0, 2).toUpperCase() || "EM",
           primary: input.primary,
           secondary: "#111111",
           bannerLabel: input.bannerLabel,
+          photo,
+          gallery: [photo, photo, photos.treino, photos.hero],
           gateway: input.gateway,
           modalities: input.modalities,
+          testimonials: [
+            { name: "Primeira turma", role: "Aluno", text: "A matrícula, o plano e o treino ficam no mesmo ambiente da empresa." },
+          ],
+          faqs: [
+            { question: "Como faço a matrícula?", answer: "Abra a página pública, escolha modalidade, turma e plano, e confirme o pagamento simulado." },
+            { question: "O checkout muda com o gateway?", answer: "Não. Asaas ou Stripe aparecem só como meio de pagamento. A tela continua com a marca da empresa." },
+          ],
           page: seedState.companies[0].page.map((block) => ({ ...block, id: uid("bk") })),
         };
         const owner: UserAccount = {
@@ -287,9 +302,12 @@ export const useAppStore = create<Store>()(
             {
               ...input,
               id: uid("ev"),
+              photo: photos.evento,
               page: [
                 { id: uid("bk"), type: "hero", title: input.name, body: input.summary },
                 { id: uid("bk"), type: "banner", title: "Inscrições abertas", body: "Escolha o lote e confirme o ingresso." },
+                { id: uid("bk"), type: "galeria", title: "O evento", body: "Fotos da prova e da arquibancada." },
+                { id: uid("bk"), type: "faq", title: "Como participar", body: "A inscrição entra no CRM e no financeiro da empresa." },
                 { id: uid("bk"), type: "cta", title: "Garanta seu lugar", body: "O checkout usa a identidade visual da empresa." },
               ],
             },
@@ -318,7 +336,7 @@ export const useAppStore = create<Store>()(
         })),
     }),
     {
-      name: "volt-arena-demo-v3",
+      name: "volt-arena-demo-v5",
       partialize: (state) => {
         const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, replyThread, ...data } = state;
         void hydrated;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
+import { SportPhoto } from "@/components/sport-photo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { canAccess, roleLabels, type CompanyNavKey } from "@/lib/permissions";
@@ -55,18 +56,24 @@ export function AppShell({ company, children }: { company: Company; children: Re
   const router = useRouter();
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
-      <aside className="hidden border-r border-border bg-black p-4 md:block">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="grid size-10 place-items-center font-display font-bold text-black" style={{ background: company.primary }}>
-            {company.logoText}
-          </span>
-          <div>
-            <p className="font-display">{company.name}</p>
-            <p className="text-xs text-muted-foreground">{user ? roleLabels[user.role] : "Visitante"}</p>
-          </div>
+    <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
+      <aside className="hidden border-r border-border bg-black md:block">
+        <div className="relative h-28">
+          <SportPhoto src={company.photo} alt={company.name} />
+          <div className="absolute inset-0 bg-black/45" />
         </div>
-        <Nav company={company} />
+        <div className="p-4">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="grid size-10 place-items-center font-display text-2xl text-black" style={{ background: company.primary }}>
+              {company.logoText}
+            </span>
+            <div>
+              <p className="font-display text-2xl leading-none">{company.name}</p>
+              <p className="text-xs text-muted-foreground">{user ? roleLabels[user.role] : "Visitante"}</p>
+            </div>
+          </div>
+          <Nav company={company} />
+        </div>
       </aside>
       <div>
         <header className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -79,7 +86,7 @@ export function AppShell({ company, children }: { company: Company; children: Re
                 <Nav company={company} />
               </SheetContent>
             </Sheet>
-            <span className="font-display">{company.name}</span>
+            <span className="font-display text-2xl">{company.name}</span>
           </div>
           <p className="hidden text-sm text-muted-foreground md:block">
             Dados de demonstração. Pagamentos e disparos são simulados.

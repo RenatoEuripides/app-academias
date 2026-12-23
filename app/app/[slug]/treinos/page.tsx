@@ -27,7 +27,7 @@ export default function TreinosEmpresaPage() {
           <article key={workout.id} className="border border-border p-4">
             <p className="font-display text-xl">{workout.title}</p>
             <p className="text-sm text-muted-foreground">
-              {workout.day} · {classes.find((item) => item.id === workout.classId)?.name}
+              {workout.day}, {classes.find((item) => item.id === workout.classId)?.name}
             </p>
             <ul className="mt-2 list-disc pl-5 text-sm">
               {workout.blocks.map((block) => (

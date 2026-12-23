@@ -25,6 +25,14 @@ export default function ConfiguracoesPage() {
         <Input type="color" defaultValue={company.primary} onChange={(event) => updateCompany(company.id, { primary: event.target.value })} />
         <Label>Banner</Label>
         <Input defaultValue={company.bannerLabel} onBlur={(event) => updateCompany(company.id, { bannerLabel: event.target.value })} />
+        <Label>Sobre a unidade</Label>
+        <Input defaultValue={company.about} onBlur={(event) => updateCompany(company.id, { about: event.target.value })} />
+        <Label>Endereço</Label>
+        <Input defaultValue={company.address} onBlur={(event) => updateCompany(company.id, { address: event.target.value })} />
+        <Label>Telefone</Label>
+        <Input defaultValue={company.phone} onBlur={(event) => updateCompany(company.id, { phone: event.target.value })} />
+        <Label>Horário</Label>
+        <Input defaultValue={company.hours} onBlur={(event) => updateCompany(company.id, { hours: event.target.value })} />
         <Label>Gateway</Label>
         <select
           className="h-8 w-full border border-input bg-transparent px-2 text-sm"

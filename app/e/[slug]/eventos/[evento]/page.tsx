@@ -40,22 +40,31 @@ export default function EventPublicPage() {
 
   return (
     <CompanyTheme company={company}>
-      <div className="mx-auto min-h-screen max-w-5xl px-4 py-6">
-        <Link href={`/e/${company.slug}`} className="text-sm text-primary">{company.name}</Link>
-        <p className="mt-3 text-sm text-muted-foreground">{event.date} · {event.place}</p>
-        <PageRenderer company={company} blocks={event.page} plans={plans} classes={classes} event={event} />
+      <div className="mx-auto min-h-screen max-w-6xl px-4 py-6">
+        <Link href={`/e/${company.slug}`} className="text-sm" style={{ color: company.primary }}>
+          {company.name}
+        </Link>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {event.date}, {event.place}
+        </p>
+        <p className="mt-1 max-w-2xl text-sm">{event.summary}</p>
+        <div className="mt-4">
+          <PageRenderer company={company} blocks={event.page} plans={plans} classes={classes} event={event} />
+        </div>
         <section className="mt-8 grid gap-6 lg:grid-cols-[1fr_0.9fr]">
           <div className="space-y-3 border border-border p-5">
-            <h2 className="font-display text-2xl">Lotes</h2>
+            <h2 className="font-display text-4xl">Lotes</h2>
             {event.lots.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setLotId(item.id)}
-                className={`flex w-full items-center justify-between border px-3 py-2 text-left ${lot?.id === item.id ? "border-primary" : "border-border"}`}
+                className={`flex w-full items-center justify-between border px-3 py-3 text-left ${lot?.id === item.id ? "border-primary" : "border-border"}`}
               >
                 <span>{item.name}</span>
-                <span>{item.price === 0 ? "Gratuito" : money(item.price)} · {item.quantity - item.sold} vagas</span>
+                <span>
+                  {item.price === 0 ? "Gratuito" : money(item.price)}, {item.quantity - item.sold} vagas
+                </span>
               </button>
             ))}
             <Label>Cupom</Label>
@@ -71,7 +80,7 @@ export default function EventPublicPage() {
           <CheckoutPanel
             company={company}
             amount={amount}
-            title={lot ? `${event.name} · ${lot.name}` : event.name}
+            title={`${event.name}, ${lot?.name ?? "lote"}`}
             onConfirm={(method) => {
               if (!lot || !buyerName || !buyerEmail) {
                 toast.error("Escolha o lote e informe nome e e-mail.");
