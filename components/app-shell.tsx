@@ -15,6 +15,7 @@ const links: { key: CompanyNavKey; href: string; label: string }[] = [
   { key: "dashboard", href: "", label: "Início" },
   { key: "crm", href: "/crm", label: "CRM" },
   { key: "clientes", href: "/clientes", label: "Clientes" },
+  { key: "planos", href: "/planos", label: "Planos" },
   { key: "financeiro", href: "/financeiro", label: "Financeiro" },
   { key: "mensageria", href: "/mensageria", label: "Mensageria" },
   { key: "disparos", href: "/disparos", label: "Disparos" },
@@ -37,7 +38,7 @@ function Nav({ company, onNavigate }: { company: Company; onNavigate?: () => voi
         .filter((link) => canAccess(role, link.key))
         .map((link) => {
           const href = `/app/${company.slug}${link.href}`;
-          const active = pathname === href;
+          const active = link.href === "" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={link.key}

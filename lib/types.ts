@@ -11,11 +11,11 @@ export type Gateway = "asaas" | "stripe";
 export type PaymentMethod = "pix" | "cartao";
 export type PaymentStatus = "pago" | "pendente" | "atrasado" | "gratuito";
 export type LeadStatus =
-  | "novo"
-  | "contato"
-  | "negociacao"
-  | "matriculado"
-  | "ingresso"
+  | "lead"
+  | "proposta"
+  | "assinatura"
+  | "pagamento"
+  | "cliente"
   | "perdido";
 export type LeadOrigin = "matricula" | "evento";
 
@@ -102,6 +102,17 @@ export type Company = {
   photo: string;
   gallery: string[];
   gateway: Gateway;
+  gatewayAccount?: {
+    asaasWallet: string;
+    asaasKeyHint: string;
+    stripeAccount: string;
+    stripeKeyHint: string;
+  };
+  channels?: {
+    whatsapp: { linked: boolean; phone: string };
+    email: { linked: boolean; from: string };
+    sms: { linked: boolean; sender: string };
+  };
   modalities: string[];
   testimonials: Testimonial[];
   faqs: FaqItem[];
@@ -128,6 +139,7 @@ export type Plan = {
   price: number;
   fidelityMonths: number;
   description: string;
+  active?: boolean;
 };
 
 export type ClassGroup = {
@@ -210,7 +222,7 @@ export type MessageThread = {
   id: string;
   companyId: string;
   name: string;
-  channel: "whatsapp" | "email" | "app";
+  channel: "whatsapp" | "email" | "sms" | "app";
   preview: string;
   unread: boolean;
   messages: { id: string; from: "empresa" | "contato"; text: string; at: string }[];
@@ -220,7 +232,7 @@ export type Campaign = {
   id: string;
   companyId: string;
   name: string;
-  channel: "email" | "whatsapp";
+  channel: "email" | "whatsapp" | "sms";
   audience: string;
   body?: string;
   status: "rascunho" | "enviada";

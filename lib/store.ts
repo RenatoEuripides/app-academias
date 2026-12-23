@@ -143,6 +143,12 @@ export const useAppStore = create<Store>()(
           photo,
           gallery: [photo, photo, photos.treino, photos.hero],
           gateway: input.gateway,
+          gatewayAccount: { asaasWallet: "", asaasKeyHint: "", stripeAccount: "", stripeKeyHint: "" },
+          channels: {
+            whatsapp: { linked: false, phone: "" },
+            email: { linked: false, from: "" },
+            sms: { linked: false, sender: "" },
+          },
           modalities: input.modalities,
           testimonials: [
             { name: "Primeira turma", role: "Aluno", text: "A matrícula, o plano e o treino ficam no mesmo ambiente da empresa." },
@@ -213,7 +219,7 @@ export const useAppStore = create<Store>()(
           email: input.email,
           phone: input.phone,
           origin: "matricula",
-          status: "matriculado",
+          status: "cliente",
           interest: input.modality,
           createdAt: todayLabel(),
         };
@@ -278,7 +284,7 @@ export const useAppStore = create<Store>()(
           email: input.buyerEmail,
           phone: input.buyerPhone,
           origin: "evento",
-          status: "ingresso",
+          status: "lead",
           interest: event.name,
           createdAt: todayLabel(),
         };
@@ -380,7 +386,7 @@ export const useAppStore = create<Store>()(
             {
               ...input,
               id: uid("ld"),
-              status: input.status ?? "novo",
+              status: input.status ?? "lead",
               createdAt: todayLabel(),
             },
             ...state.leads,
@@ -397,7 +403,7 @@ export const useAppStore = create<Store>()(
           (student) => student.companyId === lead.companyId && student.email.toLowerCase() === lead.email.toLowerCase(),
         );
         if (existing) {
-          get().updateLead(leadId, { status: "matriculado" });
+          get().updateLead(leadId, { status: "cliente" });
           return existing;
         }
         const group = get().classes.find((item) => item.id === input.classId);
@@ -429,7 +435,7 @@ export const useAppStore = create<Store>()(
           category: "Matrícula",
           dueDate: todayLabel(),
         });
-        get().updateLead(leadId, { status: "matriculado", nextStep: "Matrícula criada" });
+        get().updateLead(leadId, { status: "cliente", nextStep: "Cadastro concluído em Clientes" });
         return student;
       },
       createStudent: (input) => {
@@ -579,7 +585,7 @@ export const useAppStore = create<Store>()(
         })),
     }),
     {
-      name: "volt-arena-demo-v7",
+      name: "volt-arena-demo-v8",
       partialize: (state) => {
         const { hydrated, setHydrated, login, logout, resetDemo, createCompany, updateCompany, saveCompanyPage, saveEventPage, updateEvent, enrollStudent, buyTicket, updateLeadStatus, sendCampaign, createCampaign, addCollaborator, createEvent, addWorkout, updateWorkout, replyThread, createThread, createLead, updateLead, convertLead, createStudent, updateStudent, createCharge, updateCharge, createTicket, replyTicket, updateTicket, updateCollaborator, createPlan, updatePlan, createClass, updateClass, createWorkoutPlan, updateWorkoutPlan, updateCampaign, ...data } = state;
         void hydrated;

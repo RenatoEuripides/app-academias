@@ -14,6 +14,7 @@ export type CompanyNavKey =
   | "dashboard"
   | "crm"
   | "clientes"
+  | "planos"
   | "financeiro"
   | "mensageria"
   | "disparos"
@@ -30,6 +31,7 @@ const access: Record<Role, CompanyNavKey[]> = {
     "dashboard",
     "crm",
     "clientes",
+    "planos",
     "financeiro",
     "mensageria",
     "disparos",
@@ -45,6 +47,7 @@ const access: Record<Role, CompanyNavKey[]> = {
     "dashboard",
     "crm",
     "clientes",
+    "planos",
     "financeiro",
     "mensageria",
     "disparos",
@@ -56,8 +59,8 @@ const access: Record<Role, CompanyNavKey[]> = {
     "suporte",
     "configuracoes",
   ],
-  recepcao: ["dashboard", "crm", "clientes", "mensageria", "eventos", "suporte"],
-  financeiro: ["dashboard", "clientes", "financeiro", "suporte"],
+  recepcao: ["dashboard", "crm", "clientes", "planos", "mensageria", "eventos", "suporte"],
+  financeiro: ["dashboard", "clientes", "planos", "financeiro", "suporte"],
   professor: ["dashboard", "clientes", "treinos", "suporte"],
   marketing: ["dashboard", "crm", "mensageria", "disparos", "pagina", "eventos", "suporte"],
   aluno: [],

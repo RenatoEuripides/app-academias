@@ -108,6 +108,8 @@ export const seedState: AppState = {
       photo: photos.crossfit,
       gallery: [photos.crossfit, photos.hero, photos.treino, photos.academia],
       gateway: "asaas",
+      gatewayAccount: { asaasWallet: "wallet-forja", asaasKeyHint: "asaas_demo_forja", stripeAccount: "", stripeKeyHint: "" },
+      channels: { whatsapp: { linked: true, phone: "11940000001" }, email: { linked: true, from: "contato@forjacross" }, sms: { linked: false, sender: "" } },
       modalities: ["Crossfit", "LPO", "Condicionamento"],
       testimonials: [
         { name: "Marina Souza", role: "Aluna do WOD 06h", text: "Cheguei sem saber fazer um clean. Em três meses o coach já corrigia a barra sem eu pedir." },
@@ -144,6 +146,8 @@ export const seedState: AppState = {
       photo: photos.natacao,
       gallery: [photos.natacao, photos.natacaoPool, photos.natacaoLanes],
       gateway: "stripe",
+      gatewayAccount: { asaasWallet: "", asaasKeyHint: "", stripeAccount: "acct_mare", stripeKeyHint: "stripe_demo_mare" },
+      channels: { whatsapp: { linked: true, phone: "13940000002" }, email: { linked: true, from: "contato@mareazul" }, sms: { linked: true, sender: "MARE" } },
       modalities: ["Natação infantil", "Natação adulto", "Hidroginástica"],
       testimonials: [
         { name: "Theo Lima", role: "Natação infantil", text: "Meu filho saiu do medo da água para nadar a raia inteira. A professora chama cada criança pelo nome." },
@@ -180,6 +184,8 @@ export const seedState: AppState = {
       photo: photos.dojo,
       gallery: [photos.dojo, photos.dojoKick, photos.dojoJudo],
       gateway: "asaas",
+      gatewayAccount: { asaasWallet: "wallet-dojo", asaasKeyHint: "asaas_demo_dojo", stripeAccount: "", stripeKeyHint: "" },
+      channels: { whatsapp: { linked: false, phone: "" }, email: { linked: true, from: "contato@dojokurogane" }, sms: { linked: false, sender: "" } },
       modalities: ["Jiu-jitsu", "Muay thai", "Judô infantil"],
       testimonials: [
         { name: "Diego Farias", role: "Jiu-jitsu iniciante", text: "A primeira aula foi queda e postura. Ninguém me jogou no rola pesado no primeiro dia." },
@@ -214,12 +220,12 @@ export const seedState: AppState = {
     { id: "u-dojo-aluno", companyId: "emp-dojo", name: "Diego Farias", email: "diego.dojo@example.com", role: "aluno", title: "Aluno" },
   ],
   plans: [
-    { id: "pl-forja-mensal", companyId: "emp-forja", name: "Mensal livre", price: 289, fidelityMonths: 0, description: "Acesso a todas as turmas do box." },
-    { id: "pl-forja-tri", companyId: "emp-forja", name: "Trimestral", price: 249, fidelityMonths: 3, description: "Valor mensal com fidelidade de 3 meses." },
-    { id: "pl-mare-mensal", companyId: "emp-mare", name: "2x na semana", price: 220, fidelityMonths: 0, description: "Duas aulas semanais por nível." },
-    { id: "pl-mare-anual", companyId: "emp-mare", name: "Anual família", price: 190, fidelityMonths: 12, description: "Plano anual para até dois alunos da mesma casa." },
-    { id: "pl-dojo-mensal", companyId: "emp-dojo", name: "Adulto livre", price: 210, fidelityMonths: 0, description: "Jiu-jitsu e muay thai no mesmo plano." },
-    { id: "pl-dojo-kids", companyId: "emp-dojo", name: "Kids", price: 170, fidelityMonths: 6, description: "Judô e jiu-jitsu infantil." },
+    { id: "pl-forja-mensal", companyId: "emp-forja", name: "Mensal livre", price: 289, fidelityMonths: 0, description: "Acesso a todas as turmas do box.", active: true },
+    { id: "pl-forja-tri", companyId: "emp-forja", name: "Trimestral", price: 249, fidelityMonths: 3, description: "Valor mensal com fidelidade de 3 meses.", active: true },
+    { id: "pl-mare-mensal", companyId: "emp-mare", name: "2x na semana", price: 220, fidelityMonths: 0, description: "Duas aulas semanais por nível.", active: true },
+    { id: "pl-mare-anual", companyId: "emp-mare", name: "Anual família", price: 190, fidelityMonths: 12, description: "Plano anual para até dois alunos da mesma casa.", active: true },
+    { id: "pl-dojo-mensal", companyId: "emp-dojo", name: "Adulto livre", price: 210, fidelityMonths: 0, description: "Jiu-jitsu e muay thai no mesmo plano.", active: true },
+    { id: "pl-dojo-kids", companyId: "emp-dojo", name: "Kids", price: 170, fidelityMonths: 6, description: "Judô e jiu-jitsu infantil.", active: true },
   ],
   classes: [
     { id: "cl-forja-1", companyId: "emp-forja", name: "WOD 06h", modality: "Crossfit", schedule: "Seg a sex, 06:00", coachId: "u-forja-prof", capacity: 16 },
@@ -239,10 +245,13 @@ export const seedState: AppState = {
     { id: "al-diego", companyId: "emp-dojo", name: "Diego Farias", email: "diego.dojo@example.com", phone: "41988880004", document: "555.666.777-88", birthDate: "1998-11-08", modality: "Jiu-jitsu", classId: "cl-dojo-1", planId: "pl-dojo-mensal", contractSigned: true, status: "ativo", coachId: "u-dojo-prof", notes: "Faixa branca, duas aulas por semana." },
   ],
   leads: [
-    { id: "ld-1", companyId: "emp-forja", name: "Camila Reis", email: "xena.w@example.org", phone: "11977770001", origin: "matricula", status: "novo", interest: "Crossfit", createdAt: "22/12/2026", owner: "Lia Martins", nextStep: "Oferecer aula experimental", notes: "Pediu horário depois das 18h." },
-    { id: "ld-2", companyId: "emp-forja", name: "João Pires", email: "iris.p@example.org", phone: "11977770002", origin: "evento", status: "ingresso", interest: "Open Forja", createdAt: "21/12/2026", owner: "Nina Costa", nextStep: "Confirmar presença na prova", notes: "Comprou o lote promocional." },
-    { id: "ld-3", companyId: "emp-mare", name: "Bianca Alves", email: "alice.j@example.com", phone: "13977770003", origin: "matricula", status: "contato", interest: "Natação adulto", createdAt: "20/12/2026", owner: "Paulo Ribeiro", nextStep: "Enviar grade das 20h", notes: "Só consegue treinar à noite." },
-    { id: "ld-4", companyId: "emp-dojo", name: "Lucas Melo", email: "iris.p@example.org", phone: "41977770004", origin: "evento", status: "negociacao", interest: "Copa Kurogane", createdAt: "19/12/2026", owner: "Kenji Sato", nextStep: "Fechar categoria e lote", notes: "Quer levar dois alunos da turma." },
+    { id: "ld-1", companyId: "emp-forja", name: "Camila Reis", email: "xena.w@example.org", phone: "11977770001", origin: "matricula", status: "lead", interest: "Crossfit", createdAt: "22/12/2026", owner: "Lia Martins", nextStep: "Oferecer aula experimental", notes: "Pediu horário depois das 18h." },
+    { id: "ld-2", companyId: "emp-forja", name: "João Pires", email: "iris.p@example.org", phone: "11977770002", origin: "evento", status: "lead", interest: "Open Forja", createdAt: "21/12/2026", owner: "Nina Costa", nextStep: "Confirmar presença na prova", notes: "Comprou o lote promocional." },
+    { id: "ld-5", companyId: "emp-forja", name: "Rafaela Mota", email: "rafaela.forja@example.com", phone: "11977770005", origin: "matricula", status: "proposta", interest: "LPO", createdAt: "20/12/2026", owner: "Lia Martins", nextStep: "Aguardar resposta da proposta", notes: "Recebeu o plano trimestral." },
+    { id: "ld-6", companyId: "emp-forja", name: "Igor Nascimento", email: "igor.forja@example.com", phone: "11977770006", origin: "matricula", status: "assinatura", interest: "Crossfit", createdAt: "18/12/2026", owner: "Caio Nunes", nextStep: "Cobrar assinatura do contrato", notes: "Contrato enviado." },
+    { id: "ld-7", companyId: "emp-forja", name: "Paula Freitas", email: "paula.forja@example.com", phone: "11977770007", origin: "matricula", status: "pagamento", interest: "Crossfit", createdAt: "17/12/2026", owner: "Rafael Dias", nextStep: "Confirmar o PIX", notes: "Contrato assinado, pagamento pendente." },
+    { id: "ld-3", companyId: "emp-mare", name: "Bianca Alves", email: "alice.j@example.com", phone: "13977770003", origin: "matricula", status: "proposta", interest: "Natação adulto", createdAt: "20/12/2026", owner: "Paulo Ribeiro", nextStep: "Enviar grade das 20h", notes: "Só consegue treinar à noite." },
+    { id: "ld-4", companyId: "emp-dojo", name: "Lucas Melo", email: "iris.p@example.org", phone: "41977770004", origin: "evento", status: "assinatura", interest: "Copa Kurogane", createdAt: "19/12/2026", owner: "Kenji Sato", nextStep: "Fechar categoria e lote", notes: "Quer levar dois alunos da turma." },
   ],
   charges: [
     { id: "cb-1", companyId: "emp-forja", studentId: "al-marina", description: "Mensalidade dezembro", amount: 249, method: "pix", gateway: "asaas", status: "pago", createdAt: "05/12/2026", kind: "receita", category: "Mensalidade", dueDate: "05/12/2026", notes: "" },
