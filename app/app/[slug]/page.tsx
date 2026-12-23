@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { BarList } from "@/components/bar-list";
+import { AreaChart, ColumnChart, DonutChart, FunnelChart } from "@/components/charts";
 import { SportPhoto } from "@/components/sport-photo";
 import { money } from "@/lib/format";
 import { pipelineStages } from "@/lib/pipeline";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
+
+const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+function monthKey(label: string) {
+  const parts = label.split("/");
+  if (parts.length !== 3) return "";
+  return `${parts[2]}-${parts[1]}`;
+}
 
 export default function DashboardPage() {
   const params = useParams<{ slug: string }>();
@@ -19,6 +27,7 @@ export default function DashboardPage() {
   const classes = useCompanyItems(useAppStore((state) => state.classes), company?.id);
   const tickets = useCompanyItems(useAppStore((state) => state.tickets), company?.id);
   const users = useCompanyItems(useAppStore((state) => state.users), company?.id);
+  const plans = useCompanyItems(useAppStore((state) => state.plans), company?.id);
 
   if (!company) return null;
 
@@ -34,6 +43,15 @@ export default function DashboardPage() {
   const ocupacao = capacidade ? Math.round((students.length / capacidade) * 100) : 0;
   const professores = users.filter((item) => item.role === "professor").length;
   const ticketsAbertos = tickets.filter((item) => item.status !== "resolvido");
+
+  const months = ["2026-10", "2026-11", "2026-12"];
+  const monthly = months.map((key) => {
+    const month = Number(key.slice(5)) - 1;
+    const value = receitas
+      .filter((item) => (item.status === "pago" || item.status === "gratuito") && monthKey(item.createdAt) === key)
+      .reduce((sum, item) => sum + item.amount, 0);
+    return { label: monthNames[month] ?? key, value };
+  });
 
   const stats = [
     { label: "Alunos ativos", value: String(ativos) },
@@ -58,7 +76,7 @@ export default function DashboardPage() {
         <div className="relative flex min-h-44 flex-col justify-end p-5">
           <h1 className="font-display text-5xl">Operação de {company.name}</h1>
           <p className="text-sm text-white/80">
-            {company.segment} em {company.city}. Os números abaixo mudam quando a equipe lança aluno, cobrança ou atendimento.
+            {company.segment} em {company.city}. Os gráficos abaixo acompanham receita, funil, alunos e ocupação.
           </p>
         </div>
       </div>
@@ -72,11 +90,19 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <section className="mt-6 border border-border p-4">
+        <h2 className="font-display text-3xl">Receita recebida por mês</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Soma das cobranças pagas em outubro, novembro e dezembro.</p>
+        <div className="mt-4">
+          <AreaChart items={monthly} formatValue={money} />
+        </div>
+      </section>
+
+      <div className="mt-6 grid gap-4 xl:grid-cols-2">
         <section className="border border-border p-4">
           <h2 className="font-display text-3xl">Receita por situação</h2>
           <div className="mt-4">
-            <BarList
+            <ColumnChart
               formatValue={money}
               items={[
                 { label: "Pago", value: recebido },
@@ -90,7 +116,7 @@ export default function DashboardPage() {
         <section className="border border-border p-4">
           <h2 className="font-display text-3xl">Funil do CRM</h2>
           <div className="mt-4">
-            <BarList
+            <FunnelChart
               items={pipelineStages.map((stage) => ({
                 label: stage.label,
                 value: stage.id === "cliente" ? students.length : leads.filter((lead) => lead.status === stage.id).length,
@@ -99,20 +125,45 @@ export default function DashboardPage() {
           </div>
         </section>
         <section className="border border-border p-4">
-          <h2 className="font-display text-3xl">Ocupação das turmas</h2>
+          <h2 className="font-display text-3xl">Alunos por situação</h2>
           <div className="mt-4">
-            <BarList
-              items={classes.map((item) => {
-                const count = students.filter((student) => student.classId === item.id).length;
-                const percent = item.capacity ? Math.round((count / item.capacity) * 100) : 0;
-                return { label: item.name, value: percent, hint: `${count} de ${item.capacity} alunos` };
-              })}
-              formatValue={(value) => `${value}%`}
-              maxValue={100}
+            <DonutChart
+              center={String(students.length)}
+              items={[
+                { label: "Ativos", value: students.filter((item) => item.status === "ativo").length },
+                { label: "Inadimplentes", value: students.filter((item) => item.status === "inadimplente").length },
+                { label: "Trancados", value: students.filter((item) => item.status === "trancado").length },
+              ]}
+            />
+          </div>
+        </section>
+        <section className="border border-border p-4">
+          <h2 className="font-display text-3xl">Alunos por plano</h2>
+          <div className="mt-4">
+            <ColumnChart
+              items={plans.map((plan) => ({
+                label: plan.name,
+                value: students.filter((student) => student.planId === plan.id).length,
+              }))}
             />
           </div>
         </section>
       </div>
+
+      <section className="mt-6 border border-border p-4">
+        <h2 className="font-display text-3xl">Ocupação das turmas</h2>
+        <div className="mt-4">
+          <ColumnChart
+            maxValue={100}
+            formatValue={(value) => `${value}%`}
+            items={classes.map((item) => {
+              const count = students.filter((student) => student.classId === item.id).length;
+              const percent = item.capacity ? Math.round((count / item.capacity) * 100) : 0;
+              return { label: item.name, value: percent, hint: `${count} de ${item.capacity}` };
+            })}
+          />
+        </div>
+      </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <section className="border border-border p-4">
