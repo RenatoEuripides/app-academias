@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { money } from "@/lib/format";
 import { useCompanyItems } from "@/lib/hooks";
 import { useAppStore, useCompany } from "@/lib/store";
-import type { Charge, PaymentStatus } from "@/lib/types";
+import type { Charge, Gateway, PaymentStatus } from "@/lib/types";
 
 export default function FinanceiroPage() {
   const params = useParams<{ slug: string }>();
@@ -18,6 +18,7 @@ export default function FinanceiroPage() {
   const students = useCompanyItems(useAppStore((state) => state.students), company?.id);
   const createCharge = useAppStore((state) => state.createCharge);
   const updateCharge = useAppStore((state) => state.updateCharge);
+  const updateCompany = useAppStore((state) => state.updateCompany);
   const [kindFilter, setKindFilter] = useState<"todas" | "receita" | "despesa">("todas");
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | "todos">("todos");
   const [draft, setDraft] = useState({
@@ -49,13 +50,70 @@ export default function FinanceiroPage() {
   const pendente = receitas.filter((item) => item.status === "pendente").reduce((sum, item) => sum + item.amount, 0);
   const atrasado = receitas.filter((item) => item.status === "atrasado").reduce((sum, item) => sum + item.amount, 0);
   const gasto = despesas.reduce((sum, item) => sum + item.amount, 0);
+  const account = company.gatewayAccount ?? { asaasWallet: "", asaasKeyHint: "", stripeAccount: "", stripeKeyHint: "" };
+  const pix = charges.filter((item) => item.method === "pix").length;
+  const cartao = charges.filter((item) => item.method === "cartao").length;
 
   return (
     <div>
       <h1 className="font-display text-3xl">Financeiro</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Lance receita ou despesa, acompanhe o que entrou e o que falta receber. O meio continua {company.gateway === "asaas" ? "Asaas" : "Stripe"}.
+        Lance receita ou despesa e configure o banco de recebimento. O checkout continua com a marca de {company.name}.
       </p>
+
+      <section className="mt-5 border border-border p-4">
+        <h2 className="font-display text-3xl">Banco de recebimento</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Meio ativo: {company.gateway === "asaas" ? "Asaas" : "Stripe"}. A troca não muda a identidade visual do checkout.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(["asaas", "stripe"] as Gateway[]).map((gateway) => (
+            <Button
+              key={gateway}
+              type="button"
+              variant={company.gateway === gateway ? "default" : "outline"}
+              onClick={() => {
+                updateCompany(company.id, { gateway });
+                toast.success(gateway === "asaas" ? "Asaas definido como banco." : "Stripe definido como banco.");
+              }}
+            >
+              {gateway === "asaas" ? "Asaas" : "Stripe"}
+            </Button>
+          ))}
+        </div>
+        {company.gateway === "asaas" ? (
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
+            <Input
+              key="asaas-wallet"
+              defaultValue={account.asaasWallet}
+              placeholder="Carteira Asaas"
+              onBlur={(event) => updateCompany(company.id, { gatewayAccount: { ...account, asaasWallet: event.target.value } })}
+            />
+            <Input
+              key="asaas-key"
+              defaultValue={account.asaasKeyHint}
+              placeholder="Identificação da chave Asaas"
+              onBlur={(event) => updateCompany(company.id, { gatewayAccount: { ...account, asaasKeyHint: event.target.value } })}
+            />
+          </div>
+        ) : (
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
+            <Input
+              key="stripe-account"
+              defaultValue={account.stripeAccount}
+              placeholder="Conta Stripe"
+              onBlur={(event) => updateCompany(company.id, { gatewayAccount: { ...account, stripeAccount: event.target.value } })}
+            />
+            <Input
+              key="stripe-key"
+              defaultValue={account.stripeKeyHint}
+              placeholder="Identificação da chave Stripe"
+              onBlur={(event) => updateCompany(company.id, { gatewayAccount: { ...account, stripeKeyHint: event.target.value } })}
+            />
+          </div>
+        )}
+        <p className="mt-3 text-sm text-muted-foreground">Cobranças em PIX: {pix}. Cobranças no cartão: {cartao}.</p>
+      </section>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {[
