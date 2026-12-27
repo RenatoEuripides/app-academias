@@ -2,7 +2,6 @@
 
 import { useParams } from "next/navigation";
 import { CompanyGuard } from "@/components/guard";
-import { CompanyTheme } from "@/components/company-theme";
 import { PortalShell } from "@/components/portal-shell";
 import { useCompany } from "@/lib/store";
 
@@ -20,11 +19,9 @@ export default function ProfessorLayout({ children }: { children: React.ReactNod
   return (
     <CompanyGuard slug={params.slug} allow={["professor", "dono", "gestor"]}>
       {company ? (
-        <CompanyTheme company={company}>
-          <PortalShell company={company} kind="professor" links={links}>
-            {children}
-          </PortalShell>
-        </CompanyTheme>
+        <PortalShell company={company} kind="professor" links={links}>
+          {children}
+        </PortalShell>
       ) : (
         children
       )}

@@ -1,5 +1,15 @@
 # Manual do app
 
+## Build nº 11 — 27/12/2026
+
+Os ambientes de empresa, professor e aluno passam a ter visuais diferentes, com a mesma estrutura de páginas.
+
+### O que mudou
+
+- O painel da empresa continua preto, com a cor da unidade na lateral e no topo
+- A área do professor usa fundo de ferro, texto de giz e destaque dourado
+- A área do aluno usa fundo claro e a cor da empresa na faixa e na aba ativa
+
 ## Build nº 10 — 23/12/2026
 
 A landing passa a abrir três ambientes separados: empresa, professor e aluno.

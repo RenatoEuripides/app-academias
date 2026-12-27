@@ -55,7 +55,11 @@ export default function AlunoHomePage() {
       <section>
         <div className="flex items-end justify-between gap-3">
           <h2 className="font-display text-4xl">Treino da turma</h2>
-          <Link href={`/aluno/${company.slug}/treino`} className="text-sm" style={{ color: company.primary }}>
+          <Link
+            href={`/aluno/${company.slug}/treino`}
+            className="text-sm text-foreground underline decoration-2 underline-offset-4"
+            style={{ textDecorationColor: company.primary }}
+          >
             Ver a semana
           </Link>
         </div>
@@ -81,7 +85,11 @@ export default function AlunoHomePage() {
           <p className="mt-2 text-sm">
             {openCharge.description}, {money(openCharge.amount)}, {openCharge.status}
           </p>
-          <Link href={`/aluno/${company.slug}/cobrancas`} className="mt-3 inline-block text-sm" style={{ color: company.primary }}>
+          <Link
+            href={`/aluno/${company.slug}/cobrancas`}
+            className="mt-3 inline-block text-sm text-foreground underline decoration-2 underline-offset-4"
+            style={{ textDecorationColor: company.primary }}
+          >
             Ver cobranças
           </Link>
         </section>

@@ -60,8 +60,8 @@ export function AppShell({ company, children }: { company: Company; children: Re
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
-      <aside className="hidden border-r border-border bg-black md:block">
+    <div className="env-empresa min-h-screen md:grid md:grid-cols-[250px_1fr]">
+      <aside className="hidden border-r border-border md:block">
         <div className="relative h-28">
           <SportPhoto src={company.photo} alt={company.name} />
           <div className="absolute inset-0 bg-black/45" />

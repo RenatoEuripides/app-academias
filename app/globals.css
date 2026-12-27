@@ -304,6 +304,104 @@ details.faq-item summary::-webkit-details-marker {
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
 
+.env-empresa {
+  background: #000000;
+}
+
+.env-empresa aside {
+  background: #0c0c0c;
+  box-shadow: inset 4px 0 0 var(--primary);
+}
+
+.env-empresa header {
+  background: #000000;
+  border-bottom-color: var(--primary);
+}
+
+.env-professor {
+  --background: #14110e;
+  --foreground: #f4efe6;
+  --card: #221e1a;
+  --card-foreground: #f4efe6;
+  --primary: #e2c27a;
+  --primary-foreground: #14110e;
+  --secondary: #3c342c;
+  --secondary-foreground: #f4efe6;
+  --muted: #221e1a;
+  --muted-foreground: #cbbba8;
+  --accent: #3c342c;
+  --accent-foreground: #e2c27a;
+  --border: #3c342c;
+  --input: #3c342c;
+  --ring: #e2c27a;
+  --brand: #e2c27a;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(226, 194, 122, 0.06), transparent 220px),
+    #14110e;
+  color: #f4efe6;
+}
+
+.env-professor .portal-hero-scrim {
+  background: linear-gradient(180deg, rgba(20, 17, 14, 0.2), rgba(20, 17, 14, 0.88));
+}
+
+.env-professor nav {
+  background: #1b1713;
+  border-color: #3c342c;
+}
+
+.env-aluno {
+  --background: #f3f6f4;
+  --foreground: #14201c;
+  --card: #ffffff;
+  --card-foreground: #14201c;
+  --primary-foreground: #04140c;
+  --secondary: #e4ece8;
+  --secondary-foreground: #14201c;
+  --muted: #e7eeea;
+  --muted-foreground: #3d524a;
+  --accent: #e4ece8;
+  --accent-foreground: #14201c;
+  --border: #c9d6d0;
+  --input: #c9d6d0;
+  min-height: 100vh;
+  background: #f3f6f4;
+  color: #14201c;
+}
+
+.env-aluno .portal-hero-scrim {
+  background: linear-gradient(180deg, rgba(8, 16, 14, 0.15), rgba(8, 16, 14, 0.72));
+}
+
+.env-aluno .portal-hero-copy h1,
+.env-aluno .portal-hero-copy p {
+  color: #ffffff;
+}
+
+.env-aluno .portal-hero-copy button {
+  background: #ffffff;
+  color: #14201c;
+  border-color: #ffffff;
+}
+
+.env-aluno nav {
+  background: #ffffff;
+  border-color: #c9d6d0;
+}
+
+.env-aluno .border-border {
+  border-color: #c9d6d0;
+  background: #ffffff;
+}
+
+.env-aluno input,
+.env-aluno textarea,
+.env-aluno select {
+  background: #ffffff;
+  color: #14201c;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

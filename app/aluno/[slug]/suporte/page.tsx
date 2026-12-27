@@ -59,16 +59,16 @@ export default function AlunoSuportePage() {
           value={category}
           onChange={(event) => setCategory(event.target.value as SupportTicket["category"])}
         >
-          <option value="treino" className="bg-black">
+          <option value="treino" className="bg-white text-black">
             Treino
           </option>
-          <option value="pagamento" className="bg-black">
+          <option value="pagamento" className="bg-white text-black">
             Pagamento
           </option>
-          <option value="matricula" className="bg-black">
+          <option value="matricula" className="bg-white text-black">
             Matrícula
           </option>
-          <option value="outro" className="bg-black">
+          <option value="outro" className="bg-white text-black">
             Outro
           </option>
         </select>
